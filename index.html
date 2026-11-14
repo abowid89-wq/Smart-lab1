@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#087e8b">
+<title>SMART LAB</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.container {
+  max-width: 520px;
+  margin: 20px auto;
+  padding: 24px;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+}
+
+.header {
+  text-align: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.logo {
+  color: #087e8b;
+  font-size: 30px;
+  font-weight: bold;
+  margin: 5px;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 15px;
+}
+
+.status {
+  display: inline-block;
+  padding: 7px 14px;
+  margin-top: 10px;
+  border-radius: 20px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 13px;
+}
+
+h2 {
+  font-size: 21px;
+  margin-top: 25px;
+}
+
+label {
+  display: block;
+  margin-top: 17px;
+  margin-bottom: 7px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: white;
+  font-size: 16px;
+  font-family: Arial, sans-serif;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #087e8b;
+  border-color: #087e8b;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  margin-top: 25px;
+  padding: 15px;
+  background: #087e8b;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  opacity: 0.8;
+}
+
+.footer {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">SMART LAB</div>
+    <div class="subtitle">
+      نظام إدارة طلبات سحب الدم
+    </div>
+    <div class="status">
+      النسخة التجريبية
+    </div>
+  </div>
+
+  <h2>إنشاء طلب سحب دم</h2>
+
+  <form id="requestForm">
+
+    <label for="floor">الطابق</label>
+    <select id="floor" required>
+      <option value="">اختر الطابق</option>
+      <option>الطابق الأول</option>
+      <option>الطابق الثاني</option>
+      <option>الطابق الثالث</option>
+      <option>الطابق الرابع</option>
+      <option>الطابق الخامس</option>
+      <option>الطابق السادس</option>
+      <option>الطابق السابع</option>
+      <option>الطابق الثامن</option>
+      <option>الطابق التاسع</option>
+      <option>الطابق العاشر</option>
+    </select>
+
+    <label for="ward">الردهة</label>
+    <select id="ward" required>
+      <option value="">اختر الردهة</option>
+      <option value="رجال">رجال</option>
+      <option value="نساء">نساء</option>
+    </select>
+
+    <label for="patient">اسم المريض</label>
+    <input
+      type="text"
+      id="patient"
+      placeholder="أدخل اسم المريض"
+      required
+    >
+
+    <label for="room">رقم الغرفة</label>
+    <input
+      type="text"
+      id="room"
+      placeholder="أدخل رقم الغرفة"
+      required
+    >
+
+    <label for="priority">الأولوية</label>
+    <select id="priority" required>
+      <option value="اعتيادي">اعتيادي</option>
+      <option value="مستعجل">مستعجل</option>
+      <option value="طارئ">طارئ</option>
+    </select>
+
+    <label for="notes">الملاحظات</label>
+    <textarea
+      id="notes"
+      rows="4"
+      placeholder="اكتب الملاحظات إن وجدت"
+    ></textarea>
+
+    <button type="submit">
+      إرسال طلب تجريبي
+    </button>
+
+  </form>
+
+  <div class="footer">
+    SMART LAB | نظام إدارة المختبر
+  </div>
+
+</div>
+
+<script>
+document.getElementById("requestForm")
+.addEventListener("submit", function(event) {
+
+  event.preventDefault();
+
+  const floor = document.getElementById("floor").value;
+  const ward = document.getElementById("ward").value;
+  const patient = document.getElementById("patient").value;
+  const room = document.getElementById("room").value;
+  const priority = document.getElementById("priority").value;
+
+  alert(
+    "تم اختبار النموذج بنجاح\n\n" +
+    "الطابق: " + floor + "\n" +
+    "الردهة: " + ward + "\n" +
+    "اسم المريض: " + patient + "\n" +
+    "الغرفة: " + room + "\n" +
+    "الأولوية: " + priority + "\n\n" +
+    "هذا طلب تجريبي ولم يتم حفظه في قاعدة بيانات."
+  );
+
+});
+</script>
+
+</body>
+</html>
