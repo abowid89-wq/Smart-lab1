@@ -260,6 +260,23 @@ button:disabled {
   .content {padding:22px 19px 20px}
   .brand {font-size:26px}
 }
+
+/* Employee portal */
+.employee-area{margin-top:22px;padding-top:18px;border-top:1px solid rgba(0,245,255,.18)}
+.employee-toggle{background:transparent!important;color:#8defff!important;border:1px solid rgba(0,245,255,.35)!important;box-shadow:none!important;height:46px!important;font-size:13px!important}
+.employee-panel{display:none;margin-top:16px;padding:16px;border:1px solid rgba(0,245,255,.25);border-radius:16px;background:rgba(3,9,23,.55)}
+.employee-panel.visible{display:block}
+.employee-panel h3{margin:0 0 14px;font-size:17px;color:#dffcff}
+.employee-panel input{margin-bottom:12px}
+.employee-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.employee-actions button{width:auto;flex:1;min-width:110px;height:43px;margin:0;font-size:12px}
+.employee-actions .secondary{background:transparent;color:#9defff;border:1px solid rgba(0,245,255,.4);box-shadow:none}
+.request-card{padding:13px;margin:12px 0;border:1px solid rgba(0,245,255,.2);border-radius:13px;background:rgba(10,23,43,.8);text-align:right}
+.request-card strong{color:#9bffdf}
+.request-meta{font-size:12px;color:#b6cbdc;line-height:2;margin-top:5px}
+.request-card button{height:42px;margin-top:10px;font-size:12px}
+.employee-small{font-size:12px;color:#9bb3c9;line-height:1.8}
+
 </style>
 </head>
 
@@ -320,6 +337,29 @@ placeholder="اكتب رقم الغرفة" required>
 </form>
 
 <div id="message" class="message" role="status"></div>
+
+<div class="employee-area">
+  <button type="button" class="employee-toggle" id="employeeToggle">دخول موظفي المختبر</button>
+  <section class="employee-panel" id="employeePanel">
+    <h3>بوابة موظفي المختبر</h3>
+    <div id="employeeLogin">
+      <p class="employee-small">سجّل الدخول بالبريد الإلكتروني وكلمة المرور المخصصين لحسابك.</p>
+      <input id="employeeEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
+      <input id="employeePassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+      <button type="button" id="employeeLoginButton">تسجيل الدخول</button>
+    </div>
+    <div id="employeeDashboard" style="display:none">
+      <div class="employee-small" id="employeeIdentity"></div>
+      <div class="employee-actions">
+        <button type="button" class="secondary" id="refreshRequests">تحديث الطلبات</button>
+        <button type="button" class="secondary" id="employeeLogout">تسجيل الخروج</button>
+      </div>
+      <div id="employeeRequests" class="employee-small">جارٍ تحميل الطلبات...</div>
+    </div>
+    <div id="employeeMessage" class="message" role="status"></div>
+  </section>
+</div>
+
 
 <div class="note">
 يتم تحديد موقع الطلب تلقائياً من رمز QR المخصص للقسم.
@@ -448,6 +488,157 @@ form.addEventListener("submit", async (event) => {
     submitButton.textContent = defaultButton;
   }
 });
+
+
+// Employee portal: authenticated staff can view only their assigned requests
+// through get_my_blood_requests() and update them through the protected RPC.
+const employeeToggle = document.getElementById("employeeToggle");
+const employeePanel = document.getElementById("employeePanel");
+const employeeLoginBox = document.getElementById("employeeLogin");
+const employeeDashboard = document.getElementById("employeeDashboard");
+const employeeMessage = document.getElementById("employeeMessage");
+const employeeRequests = document.getElementById("employeeRequests");
+
+function showEmployeeMessage(text, type) {
+  employeeMessage.textContent = text;
+  employeeMessage.className = "message " + type;
+}
+
+function setEmployeeSignedIn(signedIn, email) {
+  employeeLoginBox.style.display = signedIn ? "none" : "block";
+  employeeDashboard.style.display = signedIn ? "block" : "none";
+  document.getElementById("employeeIdentity").textContent =
+    signedIn ? ("تم تسجيل الدخول: " + (email || "موظف المختبر")) : "";
+}
+
+employeeToggle.addEventListener("click", () => {
+  employeePanel.classList.toggle("visible");
+});
+
+async function loadEmployeeRequests() {
+  if (!client) return;
+  employeeRequests.textContent = "جارٍ تحميل الطلبات...";
+  const { data, error } = await client.rpc("get_my_blood_requests");
+  if (error) {
+    employeeRequests.textContent = error.message || "تعذر تحميل الطلبات.";
+    return;
+  }
+
+  employeeRequests.replaceChildren();
+  if (!data || data.length === 0) {
+    employeeRequests.textContent = "لا توجد طلبات مسندة إليك حالياً.";
+    return;
+  }
+
+  data.forEach((request) => {
+    const card = document.createElement("article");
+    card.className = "request-card";
+
+    const title = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = request.request_number || "طلب سحب";
+    title.appendChild(strong);
+    card.appendChild(title);
+
+    const details = document.createElement("div");
+    details.className = "request-meta";
+    details.textContent =
+      "المريض: " + (request.patient_name || "غير محدد") +
+      " · الغرفة: " + (request.room_number || "—") +
+      "\nالموقع: " + (request.location_name || "—") +
+      "\nالأولوية: " + (request.priority || "عادية") +
+      "\nالحالة: " + (request.request_status || "—") +
+      "\nوقت الطلب: " + (request.request_time ? new Date(request.request_time).toLocaleString("ar-IQ") : "—");
+    card.appendChild(details);
+
+    const next = {
+      "جديد": "تم الاستلام",
+      "تم الاستلام": "قيد التنفيذ",
+      "قيد التنفيذ": "تم سحب العينة",
+      "تم سحب العينة": "مكتمل"
+    }[request.request_status];
+
+    if (next) {
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = "تحديث الحالة إلى: " + next;
+      action.addEventListener("click", async () => {
+        action.disabled = true;
+        action.textContent = "جارٍ تحديث الحالة...";
+        const { error: updateError } = await client.rpc(
+          "update_my_blood_request_status",
+          {
+            p_request_id: request.request_id,
+            p_new_status: next
+          }
+        );
+        if (updateError) {
+          showEmployeeMessage(updateError.message || "تعذر تحديث الحالة.", "error");
+          action.disabled = false;
+          action.textContent = "إعادة المحاولة: " + next;
+          return;
+        }
+        showEmployeeMessage("تم تحديث حالة الطلب بنجاح.", "success");
+        await loadEmployeeRequests();
+      });
+      card.appendChild(action);
+    }
+
+    employeeRequests.appendChild(card);
+  });
+}
+
+document.getElementById("employeeLoginButton").addEventListener("click", async () => {
+  if (!client) return;
+  const email = document.getElementById("employeeEmail").value.trim();
+  const password = document.getElementById("employeePassword").value;
+  if (!email || !password) {
+    showEmployeeMessage("أدخل البريد الإلكتروني وكلمة المرور.", "error");
+    return;
+  }
+
+  const button = document.getElementById("employeeLoginButton");
+  button.disabled = true;
+  button.textContent = "جارٍ تسجيل الدخول...";
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  button.disabled = false;
+  button.textContent = "تسجيل الدخول";
+
+  if (error) {
+    showEmployeeMessage(error.message || "تعذر تسجيل الدخول.", "error");
+    return;
+  }
+
+  setEmployeeSignedIn(true, data.user?.email);
+  showEmployeeMessage("تم تسجيل الدخول بنجاح.", "success");
+  await loadEmployeeRequests();
+});
+
+document.getElementById("refreshRequests").addEventListener("click", loadEmployeeRequests);
+
+document.getElementById("employeeLogout").addEventListener("click", async () => {
+  const { error } = await client.auth.signOut();
+  if (error) {
+    showEmployeeMessage(error.message || "تعذر تسجيل الخروج.", "error");
+    return;
+  }
+  setEmployeeSignedIn(false, "");
+  employeeRequests.replaceChildren();
+  showEmployeeMessage("تم تسجيل الخروج.", "success");
+});
+
+if (client) {
+  client.auth.getSession().then(async ({ data }) => {
+    const user = data?.session?.user;
+    if (user) {
+      setEmployeeSignedIn(true, user.email);
+      await loadEmployeeRequests();
+    } else {
+      setEmployeeSignedIn(false, "");
+    }
+  });
+}
+
 </script>
 
 </body>
