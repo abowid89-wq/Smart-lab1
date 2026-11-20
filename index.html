@@ -4,221 +4,449 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#087e8b">
-<title>SMART LAB</title>
+<meta name="theme-color" content="#102b46">
+<title>SMART LAB | طلب سحب عينة</title>
 
 <style>
-* {
-  box-sizing: border-box;
+:root {
+  --bg:#050816;
+  --panel:#0b1224;
+  --cyan:#00f5ff;
+  --mint:#00ffb3;
+  --violet:#a855f7;
+  --ink:#eefaff;
+  --muted:#9bb3c9;
 }
+
+* {box-sizing:border-box}
 
 body {
-  margin: 0;
-  padding: 18px;
-  font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
+  margin:0;
+  min-height:100vh;
+  padding:24px 15px 34px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 15% 10%,rgba(0,245,255,.16),transparent 32%),
+    radial-gradient(ellipse at 90% 85%,rgba(168,85,247,.18),transparent 34%),
+    linear-gradient(145deg,#030611,#080d20 55%,#070918);
+  color:var(--ink);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow-x:hidden;
 }
 
-.container {
-  max-width: 520px;
-  margin: 20px auto;
-  padding: 24px;
-  background: white;
-  border-radius: 18px;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,245,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,245,255,.035) 1px,transparent 1px);
+  background-size:34px 34px;
 }
 
-.header {
-  text-align: center;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #e2e8f0;
+.page {
+  width:100%;
+  max-width:480px;
+  position:relative;
+  z-index:1;
 }
 
-.logo {
-  color: #087e8b;
-  font-size: 30px;
-  font-weight: bold;
-  margin: 5px;
+.topline {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:17px;
+  color:var(--cyan);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:3px;
+  text-shadow:0 0 12px var(--cyan);
 }
 
-.subtitle {
-  color: #64748b;
-  font-size: 15px;
+.topline:before,.topline:after {
+  content:"";
+  height:1px;
+  width:38px;
+  background:var(--cyan);
+  box-shadow:0 0 9px var(--cyan);
 }
 
-.status {
-  display: inline-block;
-  padding: 7px 14px;
-  margin-top: 10px;
-  border-radius: 20px;
-  background: #e0f2fe;
-  color: #0369a1;
-  font-size: 13px;
+.panel {
+  background:linear-gradient(155deg,rgba(14,27,51,.96),rgba(6,12,28,.98));
+  border:1px solid rgba(0,245,255,.38);
+  border-radius:27px;
+  overflow:hidden;
+  box-shadow:0 0 28px rgba(0,245,255,.13),0 25px 80px rgba(0,0,0,.58);
 }
 
-h2 {
-  font-size: 21px;
-  margin-top: 25px;
+.hero {
+  padding:30px 24px 27px;
+  text-align:center;
+  background:radial-gradient(circle at 50% 0%,rgba(0,245,255,.16),transparent 62%),linear-gradient(135deg,#101c39,#0b1027 72%);
+  border-bottom:1px solid rgba(0,245,255,.2);
 }
+
+.brandmark {
+  width:66px;
+  height:66px;
+  margin:0 auto 14px;
+  border-radius:21px;
+  background:linear-gradient(145deg,rgba(0,245,255,.16),rgba(168,85,247,.16));
+  border:1px solid rgba(0,245,255,.65);
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 20px rgba(0,245,255,.25);
+  animation:glow 3s ease-in-out infinite alternate;
+}
+
+.brandmark svg {width:35px;height:35px}
+
+@keyframes glow {
+  from {box-shadow:0 0 12px rgba(0,245,255,.18)}
+  to {box-shadow:0 0 24px rgba(0,245,255,.5)}
+}
+
+.brand {
+  font-size:29px;
+  font-weight:950;
+  letter-spacing:2px;
+  margin:0;
+  color:#f3feff;
+  text-shadow:0 0 8px var(--cyan),0 0 24px rgba(0,245,255,.35);
+}
+
+.tagline {
+  margin:8px 0 0;
+  color:#b8d4e7;
+  font-size:13px;
+}
+
+.content {padding:26px 25px 24px}
+
+.location {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  background:rgba(0,255,179,.07);
+  color:#7dffdc;
+  border:1px solid rgba(0,255,179,.28);
+  border-radius:13px;
+  padding:12px;
+  font-size:12px;
+  font-weight:800;
+  margin-bottom:25px;
+}
+
+.dot {
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--mint);
+  box-shadow:0 0 13px var(--mint);
+}
+
+.heading {
+  margin:0;
+  color:#f0fcff;
+  font-size:22px;
+  font-weight:900;
+}
+
+.description {
+  margin:8px 0 23px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.9;
+}
+
+.field {margin-bottom:19px}
 
 label {
-  display: block;
-  margin-top: 17px;
-  margin-bottom: 7px;
-  font-weight: bold;
-  font-size: 15px;
+  display:block;
+  margin-bottom:9px;
+  font-size:13px;
+  font-weight:800;
+  color:#cceaf5;
 }
 
-input, select, textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  background: white;
-  font-size: 16px;
-  font-family: Arial, sans-serif;
+input {
+  width:100%;
+  height:56px;
+  padding:0 15px;
+  border:1px solid rgba(119,177,207,.25);
+  border-radius:14px;
+  background:rgba(3,9,23,.72);
+  color:#f3fdff;
+  font:inherit;
+  font-size:15px;
+  outline:none;
 }
 
-input:focus, select:focus, textarea:focus {
-  outline: 2px solid #087e8b;
-  border-color: #087e8b;
-}
+input::placeholder {color:#718ba2}
 
-textarea {
-  resize: vertical;
+input:focus {
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,245,255,.1);
 }
 
 button {
-  width: 100%;
-  margin-top: 25px;
-  padding: 15px;
-  background: #087e8b;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
+  width:100%;
+  height:57px;
+  margin-top:5px;
+  border:1px solid rgba(0,245,255,.75);
+  border-radius:15px;
+  background:linear-gradient(100deg,#00cfcf,#00e9b0 58%,#4af5e0);
+  color:#03131c;
+  font:inherit;
+  font-size:15px;
+  font-weight:950;
+  cursor:pointer;
+  box-shadow:0 0 12px rgba(0,245,255,.35);
 }
 
-button:active {
-  opacity: 0.8;
+button:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.message {
+  display:none;
+  margin-top:17px;
+  padding:14px 15px;
+  border-radius:13px;
+  font-size:13px;
+  line-height:1.9;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+
+.success {
+  display:block;
+  background:rgba(0,255,179,.09);
+  border:1px solid rgba(0,255,179,.45);
+  color:#9bffdf;
+}
+
+.error {
+  display:block;
+  background:rgba(255,65,105,.09);
+  border:1px solid rgba(255,93,125,.4);
+  color:#ffb5c4;
+}
+
+.note {
+  margin-top:20px;
+  color:#8da8bf;
+  font-size:11px;
+  line-height:2;
 }
 
 .footer {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 12px;
-  margin-top: 25px;
+  text-align:center;
+  padding:16px 10px 18px;
+  border-top:1px solid rgba(0,245,255,.13);
+  color:#6e879e;
+  font-size:10px;
+}
+
+@media(max-width:390px) {
+  body {padding:14px 11px}
+  .hero {padding:25px 18px}
+  .content {padding:22px 19px 20px}
+  .brand {font-size:26px}
 }
 </style>
 </head>
 
 <body>
+<main class="page">
 
-<div class="container">
+<div class="topline">SMART HOSPITAL SYSTEM</div>
 
-  <div class="header">
-    <div class="logo">SMART LAB</div>
-    <div class="subtitle">
-      نظام إدارة طلبات سحب الدم
-    </div>
-    <div class="status">
-      النسخة التجريبية
-    </div>
+<section class="panel">
+
+<header class="hero">
+  <div class="brandmark">
+    <svg viewBox="0 0 32 32" fill="none">
+      <path d="M16 4.5v23M4.5 16h23"
+        stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M23.5 8.5c2.2 2.1 3.3 4.5 3.3 7.5 0 6-4.8 10.8-10.8 10.8S5.2 22 5.2 16 10 5.2 16 5.2"
+        stroke="#8DE3D8" stroke-width="1.6"/>
+    </svg>
   </div>
 
-  <h2>إنشاء طلب سحب دم</h2>
+  <h1 class="brand">SMART LAB</h1>
+  <p class="tagline">نظام المختبر الذكي لإدارة طلبات سحب الدم</p>
+</header>
 
-  <form id="requestForm">
+<div class="content">
 
-    <label for="floor">الطابق</label>
-    <select id="floor" required>
-      <option value="">اختر الطابق</option>
-      <option>الطابق الأول</option>
-      <option>الطابق الثاني</option>
-      <option>الطابق الثالث</option>
-      <option>الطابق الرابع</option>
-      <option>الطابق الخامس</option>
-      <option>الطابق السادس</option>
-      <option>الطابق السابع</option>
-      <option>الطابق الثامن</option>
-      <option>الطابق التاسع</option>
-      <option>الطابق العاشر</option>
-    </select>
+<div class="location" id="locationStatus">
+  <span class="dot"></span>
+  <span id="locationText">جارٍ التحقق من رمز الموقع...</span>
+</div>
 
-    <label for="ward">الردهة</label>
-    <select id="ward" required>
-      <option value="">اختر الردهة</option>
-      <option value="رجال">رجال</option>
-      <option value="نساء">نساء</option>
-    </select>
+<h2 class="heading">طلب سحب عينة</h2>
 
-    <label for="patient">اسم المريض</label>
-    <input
-      type="text"
-      id="patient"
-      placeholder="أدخل اسم المريض"
-      required
-    >
+<p class="description">
+يرجى إدخال بيانات المريض بدقة لإرسال الطلب إلى فريق المختبر المختص.
+</p>
 
-    <label for="room">رقم الغرفة</label>
-    <input
-      type="text"
-      id="room"
-      placeholder="أدخل رقم الغرفة"
-      required
-    >
+<form id="requestForm" autocomplete="on">
 
-    <label for="priority">الأولوية</label>
-    <select id="priority" required>
-      <option value="اعتيادي">اعتيادي</option>
-      <option value="مستعجل">مستعجل</option>
-      <option value="طارئ">طارئ</option>
-    </select>
+<div class="field">
+<label for="patient">اسم المريض</label>
+<input id="patient" name="patient"
+type="text" maxlength="150"
+placeholder="اكتب الاسم الكامل للمريض" required>
+</div>
 
-    <label for="notes">الملاحظات</label>
-    <textarea
-      id="notes"
-      rows="4"
-      placeholder="اكتب الملاحظات إن وجدت"
-    ></textarea>
+<div class="field">
+<label for="room">رقم الغرفة</label>
+<input id="room" name="room"
+type="text" maxlength="30"
+placeholder="اكتب رقم الغرفة" required>
+</div>
 
-    <button type="submit">
-      إرسال طلب تجريبي
-    </button>
+<button id="submitButton" type="submit">
+إرسال طلب سحب العينة
+</button>
 
-  </form>
+</form>
 
-  <div class="footer">
-    SMART LAB | نظام إدارة المختبر
-  </div>
+<div id="message" class="message" role="status"></div>
+
+<div class="note">
+يتم تحديد موقع الطلب تلقائياً من رمز QR المخصص للقسم.
+لا حاجة إلى تسجيل الدخول لإرسال الطلب.
+</div>
 
 </div>
 
-<script>
-document.getElementById("requestForm")
-.addEventListener("submit", function(event) {
+<footer class="footer">
+SMART LAB · نظام إدارة المختبر · جميع الحقوق محفوظة
+</footer>
 
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL =
+"https://gwjwsebptagbahslesec.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+"sb_publishable_XE5W4BmFlrHjlLQO-xrdig_PBfjDdC1";
+
+const messageBox = document.getElementById("message");
+const submitButton = document.getElementById("submitButton");
+const locationText = document.getElementById("locationText");
+const form = document.getElementById("requestForm");
+
+const qrFingerprint =
+(new URLSearchParams(window.location.search).get("qr") || "").trim();
+
+const defaultButton = "إرسال طلب سحب العينة";
+
+function showMessage(text, type) {
+  messageBox.textContent = text;
+  messageBox.className = "message " + type;
+}
+
+if (!qrFingerprint) {
+  locationText.textContent = "رمز الموقع غير موجود";
+  submitButton.disabled = true;
+
+  showMessage(
+    "يرجى فتح هذه الصفحة عن طريق مسح رمز QR الخاص بالقسم.",
+    "error"
+  );
+} else {
+  locationText.textContent =
+  "تم قراءة رمز الموقع · جاهز لإرسال الطلب";
+}
+
+if (!window.supabase) {
+  submitButton.disabled = true;
+  showMessage(
+    "تعذر تحميل خدمة الاتصال. تحقق من الإنترنت ثم أعد فتح الصفحة.",
+    "error"
+  );
+}
+
+const client = window.supabase
+  ? window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    )
+  : null;
+
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  const floor = document.getElementById("floor").value;
-  const ward = document.getElementById("ward").value;
-  const patient = document.getElementById("patient").value;
-  const room = document.getElementById("room").value;
-  const priority = document.getElementById("priority").value;
+  if (!client || !qrFingerprint) return;
 
-  alert(
-    "تم اختبار النموذج بنجاح\n\n" +
-    "الطابق: " + floor + "\n" +
-    "الردهة: " + ward + "\n" +
-    "اسم المريض: " + patient + "\n" +
-    "الغرفة: " + room + "\n" +
-    "الأولوية: " + priority + "\n\n" +
-    "هذا طلب تجريبي ولم يتم حفظه في قاعدة بيانات."
-  );
+  const patientName =
+  document.getElementById("patient").value.trim();
 
+  const roomNumber =
+  document.getElementById("room").value.trim();
+
+  if (!patientName || !roomNumber) {
+    showMessage("يرجى إدخال اسم المريض ورقم الغرفة.", "error");
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "جارٍ إرسال الطلب...";
+  messageBox.className = "message";
+
+  try {
+    const { data, error } = await client.rpc(
+      "create_blood_request",
+      {
+        p_qr_fingerprint: qrFingerprint,
+        p_patient_name: patientName,
+        p_room: roomNumber
+      }
+    );
+
+    if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result || !result.request_number) {
+      throw new Error(
+        "لم يتم استلام رقم الطلب من قاعدة البيانات."
+      );
+    }
+
+    form.reset();
+
+    showMessage(
+      "تم إرسال الطلب وحفظه بنجاح.\nرقم الطلب: " +
+      result.request_number,
+      "success"
+    );
+
+  } catch (error) {
+    console.error("SMART LAB request error:", error);
+
+    showMessage(
+      error.message || "تعذر إرسال الطلب. يرجى المحاولة مرة أخرى أو إبلاغ المختبر.",
+      "error"
+    );
+
+  } finally {
+    submitButton.disabled = !qrFingerprint || !client;
+    submitButton.textContent = defaultButton;
+  }
 });
 </script>
 
