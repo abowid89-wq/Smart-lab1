@@ -194,6 +194,27 @@ input:focus {
   box-shadow:0 0 0 3px rgba(0,245,255,.1);
 }
 
+select {
+  width:100%;
+  height:56px;
+  padding:0 15px;
+  border:1px solid rgba(119,177,207,.25);
+  border-radius:14px;
+  background:rgba(3,9,23,.72);
+  color:#f3fdff;
+  font:inherit;
+  font-size:15px;
+  outline:none;
+}
+
+select:focus {
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,245,255,.1);
+}
+
+select:invalid {color:#718ba2}
+select option {background:#0b1224;color:#f3fdff}
+
 button {
   width:100%;
   height:57px;
@@ -262,21 +283,92 @@ button:disabled {
 }
 
 /* Employee portal */
-.employee-area{margin-top:22px;padding-top:18px;border-top:1px solid rgba(0,245,255,.18)}
-.employee-toggle{background:transparent!important;color:#8defff!important;border:1px solid rgba(0,245,255,.35)!important;box-shadow:none!important;height:46px!important;font-size:13px!important}
-.employee-panel{display:none;margin-top:16px;padding:16px;border:1px solid rgba(0,245,255,.25);border-radius:16px;background:rgba(3,9,23,.55)}
-.employee-panel.visible{display:block}
-.employee-panel h3{margin:0 0 14px;font-size:17px;color:#dffcff}
-.employee-panel input{margin-bottom:12px}
-.employee-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.employee-actions button{width:auto;flex:1;min-width:110px;height:43px;margin:0;font-size:12px}
-.employee-actions .secondary{background:transparent;color:#9defff;border:1px solid rgba(0,245,255,.4);box-shadow:none}
-.request-card{padding:13px;margin:12px 0;border:1px solid rgba(0,245,255,.2);border-radius:13px;background:rgba(10,23,43,.8);text-align:right}
-.request-card strong{color:#9bffdf}
-.request-meta{font-size:12px;color:#b6cbdc;line-height:2;margin-top:5px}
-.request-card button{height:42px;margin-top:10px;font-size:12px}
-.employee-small{font-size:12px;color:#9bb3c9;line-height:1.8}
+.employee-area {
+  margin-top:22px;
+  padding-top:18px;
+  border-top:1px solid rgba(0,245,255,.18);
+}
 
+.employee-toggle {
+  background:transparent!important;
+  color:#8defff!important;
+  border:1px solid rgba(0,245,255,.35)!important;
+  box-shadow:none!important;
+  height:46px!important;
+  font-size:13px!important;
+}
+
+.employee-panel {
+  display:none;
+  margin-top:16px;
+  padding:16px;
+  border:1px solid rgba(0,245,255,.25);
+  border-radius:16px;
+  background:rgba(3,9,23,.55);
+}
+
+.employee-panel.visible {display:block}
+
+.employee-panel h3 {
+  margin:0 0 14px;
+  font-size:17px;
+  color:#dffcff;
+}
+
+.employee-panel input {margin-bottom:12px}
+
+.employee-actions {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:12px 0;
+}
+
+.employee-actions button {
+  width:auto;
+  flex:1;
+  min-width:110px;
+  height:43px;
+  margin:0;
+  font-size:12px;
+}
+
+.employee-actions .secondary {
+  background:transparent;
+  color:#9defff;
+  border:1px solid rgba(0,245,255,.4);
+  box-shadow:none;
+}
+
+.request-card {
+  padding:13px;
+  margin:12px 0;
+  border:1px solid rgba(0,245,255,.2);
+  border-radius:13px;
+  background:rgba(10,23,43,.8);
+  text-align:right;
+}
+
+.request-card strong {color:#9bffdf}
+
+.request-meta {
+  font-size:12px;
+  color:#b6cbdc;
+  line-height:2;
+  margin-top:5px;
+}
+
+.request-card button {
+  height:42px;
+  margin-top:10px;
+  font-size:12px;
+}
+
+.employee-small {
+  font-size:12px;
+  color:#9bb3c9;
+  line-height:1.8;
+}
 </style>
 </head>
 
@@ -330,6 +422,24 @@ type="text" maxlength="30"
 placeholder="اكتب رقم الغرفة" required>
 </div>
 
+<div class="field">
+<label for="gender">الجنس</label>
+<select id="gender" name="gender" required>
+<option value="" selected disabled>اختر الجنس</option>
+<option value="رجال">رجال</option>
+<option value="نساء">نساء</option>
+</select>
+</div>
+
+<div class="field">
+<label for="wardType">نوع الردهة</label>
+<select id="wardType" name="wardType" required>
+<option value="" selected disabled>اختر نوع الردهة</option>
+<option value="خاص">خاص</option>
+<option value="عام">عام</option>
+</select>
+</div>
+
 <button id="submitButton" type="submit">
 إرسال طلب سحب العينة
 </button>
@@ -340,26 +450,31 @@ placeholder="اكتب رقم الغرفة" required>
 
 <div class="employee-area">
   <button type="button" class="employee-toggle" id="employeeToggle">دخول موظفي المختبر</button>
+
   <section class="employee-panel" id="employeePanel">
     <h3>بوابة موظفي المختبر</h3>
+
     <div id="employeeLogin">
       <p class="employee-small">سجّل الدخول بالبريد الإلكتروني وكلمة المرور المخصصين لحسابك.</p>
       <input id="employeeEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
       <input id="employeePassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
       <button type="button" id="employeeLoginButton">تسجيل الدخول</button>
     </div>
+
     <div id="employeeDashboard" style="display:none">
       <div class="employee-small" id="employeeIdentity"></div>
+
       <div class="employee-actions">
         <button type="button" class="secondary" id="refreshRequests">تحديث الطلبات</button>
         <button type="button" class="secondary" id="employeeLogout">تسجيل الخروج</button>
       </div>
+
       <div id="employeeRequests" class="employee-small">جارٍ تحميل الطلبات...</div>
     </div>
+
     <div id="employeeMessage" class="message" role="status"></div>
   </section>
 </div>
-
 
 <div class="note">
 يتم تحديد موقع الطلب تلقائياً من رمز QR المخصص للقسم.
@@ -438,8 +553,17 @@ form.addEventListener("submit", async (event) => {
   const roomNumber =
   document.getElementById("room").value.trim();
 
-  if (!patientName || !roomNumber) {
-    showMessage("يرجى إدخال اسم المريض ورقم الغرفة.", "error");
+  const gender =
+  document.getElementById("gender").value;
+
+  const wardType =
+  document.getElementById("wardType").value;
+
+  if (!patientName || !roomNumber || !gender || !wardType) {
+    showMessage(
+      "يرجى إدخال اسم المريض ورقم الغرفة واختيار الجنس ونوع الردهة.",
+      "error"
+    );
     return;
   }
 
@@ -453,7 +577,9 @@ form.addEventListener("submit", async (event) => {
       {
         p_qr_fingerprint: qrFingerprint,
         p_patient_name: patientName,
-        p_room: roomNumber
+        p_room: roomNumber,
+        p_gender: gender,
+        p_ward_type: wardType
       }
     );
 
@@ -492,6 +618,7 @@ form.addEventListener("submit", async (event) => {
 
 // Employee portal: authenticated staff can view only their assigned requests
 // through get_my_blood_requests() and update them through the protected RPC.
+
 const employeeToggle = document.getElementById("employeeToggle");
 const employeePanel = document.getElementById("employeePanel");
 const employeeLoginBox = document.getElementById("employeeLogin");
@@ -507,6 +634,7 @@ function showEmployeeMessage(text, type) {
 function setEmployeeSignedIn(signedIn, email) {
   employeeLoginBox.style.display = signedIn ? "none" : "block";
   employeeDashboard.style.display = signedIn ? "block" : "none";
+
   document.getElementById("employeeIdentity").textContent =
     signedIn ? ("تم تسجيل الدخول: " + (email || "موظف المختبر")) : "";
 }
@@ -517,14 +645,18 @@ employeeToggle.addEventListener("click", () => {
 
 async function loadEmployeeRequests() {
   if (!client) return;
+
   employeeRequests.textContent = "جارٍ تحميل الطلبات...";
+
   const { data, error } = await client.rpc("get_my_blood_requests");
+
   if (error) {
     employeeRequests.textContent = error.message || "تعذر تحميل الطلبات.";
     return;
   }
 
   employeeRequests.replaceChildren();
+
   if (!data || data.length === 0) {
     employeeRequests.textContent = "لا توجد طلبات مسندة إليك حالياً.";
     return;
@@ -536,19 +668,27 @@ async function loadEmployeeRequests() {
 
     const title = document.createElement("div");
     const strong = document.createElement("strong");
+
     strong.textContent = request.request_number || "طلب سحب";
     title.appendChild(strong);
     card.appendChild(title);
 
     const details = document.createElement("div");
     details.className = "request-meta";
+
     details.textContent =
       "المريض: " + (request.patient_name || "غير محدد") +
       " · الغرفة: " + (request.room_number || "—") +
       "\nالموقع: " + (request.location_name || "—") +
+      "\nالجنس: " + (request.gender || "—") +
+      "\nنوع الردهة: " + (request.ward_type || "—") +
       "\nالأولوية: " + (request.priority || "عادية") +
       "\nالحالة: " + (request.request_status || "—") +
-      "\nوقت الطلب: " + (request.request_time ? new Date(request.request_time).toLocaleString("ar-IQ") : "—");
+      "\nوقت الطلب: " +
+      (request.request_time
+        ? new Date(request.request_time).toLocaleString("ar-IQ")
+        : "—");
+
     card.appendChild(details);
 
     const next = {
@@ -562,9 +702,11 @@ async function loadEmployeeRequests() {
       const action = document.createElement("button");
       action.type = "button";
       action.textContent = "تحديث الحالة إلى: " + next;
+
       action.addEventListener("click", async () => {
         action.disabled = true;
         action.textContent = "جارٍ تحديث الحالة...";
+
         const { error: updateError } = await client.rpc(
           "update_my_blood_request_status",
           {
@@ -572,15 +714,22 @@ async function loadEmployeeRequests() {
             p_new_status: next
           }
         );
+
         if (updateError) {
-          showEmployeeMessage(updateError.message || "تعذر تحديث الحالة.", "error");
+          showEmployeeMessage(
+            updateError.message || "تعذر تحديث الحالة.",
+            "error"
+          );
+
           action.disabled = false;
           action.textContent = "إعادة المحاولة: " + next;
           return;
         }
+
         showEmployeeMessage("تم تحديث حالة الطلب بنجاح.", "success");
         await loadEmployeeRequests();
       });
+
       card.appendChild(action);
     }
 
@@ -590,17 +739,25 @@ async function loadEmployeeRequests() {
 
 document.getElementById("employeeLoginButton").addEventListener("click", async () => {
   if (!client) return;
+
   const email = document.getElementById("employeeEmail").value.trim();
   const password = document.getElementById("employeePassword").value;
+
   if (!email || !password) {
     showEmployeeMessage("أدخل البريد الإلكتروني وكلمة المرور.", "error");
     return;
   }
 
   const button = document.getElementById("employeeLoginButton");
+
   button.disabled = true;
   button.textContent = "جارٍ تسجيل الدخول...";
-  const { data, error } = await client.auth.signInWithPassword({ email, password });
+
+  const { data, error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
   button.disabled = false;
   button.textContent = "تسجيل الدخول";
 
@@ -610,26 +767,35 @@ document.getElementById("employeeLoginButton").addEventListener("click", async (
   }
 
   setEmployeeSignedIn(true, data.user?.email);
+
   showEmployeeMessage("تم تسجيل الدخول بنجاح.", "success");
+
   await loadEmployeeRequests();
 });
 
-document.getElementById("refreshRequests").addEventListener("click", loadEmployeeRequests);
+document.getElementById("refreshRequests").addEventListener(
+  "click",
+  loadEmployeeRequests
+);
 
 document.getElementById("employeeLogout").addEventListener("click", async () => {
   const { error } = await client.auth.signOut();
+
   if (error) {
     showEmployeeMessage(error.message || "تعذر تسجيل الخروج.", "error");
     return;
   }
+
   setEmployeeSignedIn(false, "");
   employeeRequests.replaceChildren();
+
   showEmployeeMessage("تم تسجيل الخروج.", "success");
 });
 
 if (client) {
   client.auth.getSession().then(async ({ data }) => {
     const user = data?.session?.user;
+
     if (user) {
       setEmployeeSignedIn(true, user.email);
       await loadEmployeeRequests();
