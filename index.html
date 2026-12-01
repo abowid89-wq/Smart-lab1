@@ -440,6 +440,21 @@ placeholder="اكتب رقم الغرفة" required>
 </select>
 </div>
 
+<div class="field">
+<label for="priority">أولوية الطلب</label>
+<select id="priority" name="priority" required>
+<option value="عادية" selected>عادية</option>
+<option value="عاجلة">عاجلة</option>
+<option value="طارئة">طارئة</option>
+</select>
+</div>
+
+<div class="field">
+<label for="notes">ملاحظات</label>
+<input id="notes" name="notes" type="text" maxlength="500"
+placeholder="ملاحظات إضافية (اختياري)">
+</div>
+
 <button id="submitButton" type="submit">
 إرسال طلب سحب العينة
 </button>
@@ -559,7 +574,13 @@ form.addEventListener("submit", async (event) => {
   const wardType =
   document.getElementById("wardType").value;
 
-  if (!patientName || !roomNumber || !gender || !wardType) {
+  const priority =
+  document.getElementById("priority").value;
+
+  const notes =
+  document.getElementById("notes").value.trim();
+
+  if (!patientName || !roomNumber || !gender || !wardType || !priority) {
     showMessage(
       "يرجى إدخال اسم المريض ورقم الغرفة واختيار الجنس ونوع الردهة.",
       "error"
@@ -579,7 +600,9 @@ form.addEventListener("submit", async (event) => {
         p_patient_name: patientName,
         p_room: roomNumber,
         p_gender: gender,
-        p_ward_type: wardType
+        p_ward_type: wardType,
+        p_priority: priority,
+        p_notes: notes || null
       }
     );
 
