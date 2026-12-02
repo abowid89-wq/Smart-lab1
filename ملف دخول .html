@@ -298,8 +298,7 @@ btn.disabled=true;
 btn.textContent="جارٍ إرسال رابط الاستعادة...";
 
 const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
-redirectTo:window.location.origin+"/update-password.html"
-});
+redirectTo:"https://smart-lab1.vercel.app/update-password.html"
 
 btn.disabled=false;
 btn.textContent="نسيت كلمة المرور؟";
