@@ -95,7 +95,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </form>
 
 <button id="forgotPasswordBtn" class="forgot" type="button">نسيت كلمة المرور؟</button>
-
 <p class="small">هذه الصفحة مخصصة للموظفين المسجلين. لا تشارك كلمة المرور مع أي شخص.</p>
 </section>
 
@@ -297,18 +296,23 @@ const btn=$("forgotPasswordBtn");
 btn.disabled=true;
 btn.textContent="جارٍ إرسال رابط الاستعادة...";
 
-const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
-redirectTo:"https://smart-lab1.vercel.app/update-password.html"
+try{
+const redirectUrl=new URL("/update-password.html",window.location.origin).href;
 
+const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+redirectTo:redirectUrl
+});
+
+if(error)throw error;
+
+showNotice("تم إرسال رابط الاستعادة إذا كان البريد مسجلاً. تحقق من صندوق الوارد والبريد غير المرغوب فيه.","ok");
+
+}catch(error){
+showNotice("تعذر إرسال رابط الاستعادة: "+(error.message||"حدث خطأ غير معروف."));
+}finally{
 btn.disabled=false;
 btn.textContent="نسيت كلمة المرور؟";
-
-if(error){
-showNotice("تعذر إرسال رابط الاستعادة: "+error.message);
-return;
 }
-
-showNotice("إذا كان البريد مسجلاً في النظام، فسيصلك رابط استعادة كلمة المرور. تحقق من بريدك الإلكتروني.","ok");
 });
 
 $("refreshBtn").addEventListener("click",loadOrders);
