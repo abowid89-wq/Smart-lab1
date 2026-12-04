@@ -163,6 +163,16 @@ const d=new Date(v);
 return isNaN(d)?"—":new Intl.DateTimeFormat("ar-IQ",{dateStyle:"medium",timeStyle:"short"}).format(d);
 }
 
+/* التحقق من ضرورة تغيير كلمة المرور */
+async function routeAfterLogin(user){
+if(user.app_metadata?.must_change_password===true){
+const target=new URL("first-login-password.html",window.location.href);
+window.location.replace(target.href);
+return;
+}
+await showDashboard(user);
+}
+
 async function getEmployeeName(user){
 const {data,error}=await supabaseClient.from("الموظفون")
 .select('"الاسم الكامل"')
@@ -258,29 +268,32 @@ await getEmployeeName(user);
 await loadOrders();
 }
 
+/* تسجيل الدخول */
 $("loginForm").addEventListener("submit",async e=>{
 e.preventDefault();
 hideNotice();
 $("loginBtn").disabled=true;
 $("loginBtn").textContent="جارٍ تسجيل الدخول...";
 
+try{
 const {data,error}=await supabaseClient.auth.signInWithPassword({
 email:$("email").value.trim(),
 password:$("password").value
 });
 
+if(error)throw error;
+
+await routeAfterLogin(data.user);
+
+}catch(error){
+showNotice("تعذر تسجيل الدخول: "+(error.message||"حدث خطأ غير معروف."));
+}finally{
 $("loginBtn").disabled=false;
 $("loginBtn").textContent="دخول إلى حسابي";
-
-if(error){
-showNotice("تعذر تسجيل الدخول: "+error.message);
-return;
 }
-
-await showDashboard(data.user);
 });
 
-// استعادة كلمة المرور
+/* استعادة كلمة المرور */
 $("forgotPasswordBtn").addEventListener("click",async()=>{
 hideNotice();
 
@@ -317,6 +330,7 @@ btn.textContent="نسيت كلمة المرور؟";
 
 $("refreshBtn").addEventListener("click",loadOrders);
 
+/* تسجيل الخروج */
 $("logoutBtn").addEventListener("click",async()=>{
 const {error}=await supabaseClient.auth.signOut();
 
@@ -332,6 +346,7 @@ $("password").value="";
 hideNotice();
 });
 
+/* استعادة الجلسة وفحص كلمة المرور */
 async function init(){
 const {data,error}=await supabaseClient.auth.getSession();
 
@@ -341,7 +356,7 @@ return;
 }
 
 if(data.session?.user){
-await showDashboard(data.session.user);
+await routeAfterLogin(data.session.user);
 }
 }
 
