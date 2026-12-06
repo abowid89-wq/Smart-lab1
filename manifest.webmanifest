@@ -1,8 +1,8 @@
 {
   "id": "./employee-portal.html",
-  "name": "SMART LAB | نظام المختبر",
-  "short_name": "SMART LAB",
-  "description": "نظام إدارة طلبات سحب الدم والحضور والخفارات",
+  "name": "SMART LAB الموظفين",
+  "short_name": "SMART موظفين",
+  "description": "بوابة موظفي المختبر والحضور والخفارات",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./employee-portal.html",
@@ -29,30 +29,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "بوابة الخفير",
-      "short_name": "الخفير",
-      "url": "./employee-portal.html",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "لوحة الإدارة",
-      "short_name": "الإدارة",
-      "url": "./admin.html",
-      "icons": [
-        {
-          "src": "./icons/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
     }
   ]
 }
