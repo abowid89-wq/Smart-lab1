@@ -1,13 +1,21 @@
 
-const CACHE_NAME = "smart-lab-shell-v2";
+const CACHE_NAME = "smart-lab-shell-v3";
 
 const APP_SHELL = [
   "./employee-portal.html",
   "./admin.html",
+
+  // Manifests
   "./manifest.webmanifest",
+  "./manifest-admin.webmanifest",
+
+  // Employee icons
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/icon-maskable-512.png"
+  "./icons/icon-maskable-512.png",
+
+  // Admin icon
+  "./icons/admin-icon.png"
 ];
 
 // تثبيت الإصدار الجديد
@@ -51,7 +59,8 @@ self.addEventListener("fetch", event => {
 
   const isPwaAsset =
     url.pathname.includes("/icons/") ||
-    url.pathname.endsWith("/manifest.webmanifest");
+    url.pathname.endsWith("/manifest.webmanifest") ||
+    url.pathname.endsWith("/manifest-admin.webmanifest");
 
   // تحميل صفحات التطبيق من الإنترنت أولاً
   if (isAppPage && request.mode === "navigate") {
