@@ -2,7 +2,7 @@
   "id": "./admin.html",
   "name": "SMART LAB الإدارة",
   "short_name": "SMART إدارة",
-  "description": "لوحة إدارة نظام المختبر الذكي",
+  "description": "لوحة إدارة نظام المختبر الذكي - مستشفى بغداد التعليمي",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./admin.html",
@@ -13,9 +13,9 @@
   "theme_color": "#123b64",
   "icons": [
     {
-      "src": "./icons/admin-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icons/admin-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
