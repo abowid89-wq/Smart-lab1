@@ -12,11 +12,16 @@
   "background_color": "#0b1728",
   "theme_color": "#123b64",
   "icons": [
-    {
-      "src": "./icons/admin-icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
-}
+  {
+    "src": "./icons/admin-icon-192.png",
+    "sizes": "192x192",
+    "type": "image/png",
+    "purpose": "any"
+  },
+  {
+    "src": "./icons/admin-icon.png",
+    "sizes": "512x512",
+    "type": "image/png",
+    "purpose": "any"
+  }
+]
