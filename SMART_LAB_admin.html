@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMART LAB 2.0 | الإدارة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--p:#102137;--line:#29435e;--txt:#eef6ff;--muted:#a7bad0;--cyan:#43d9ed;--green:#49d69a;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b2035,#06101d 60%);color:var(--txt);font-family:system-ui;padding:16px}
+main{max-width:1100px;margin:auto}h1{font-size:23px}h2{font-size:18px}h3{font-size:15px}.card{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.muted{color:var(--muted);font-size:13px;line-height:1.8}
+input,select,textarea{width:100%;padding:11px;margin:5px 0 12px;background:#081727;color:var(--txt);border:1px solid var(--line);border-radius:9px;font:inherit}
+button{padding:10px 13px;margin:3px;border:0;border-radius:9px;background:var(--cyan);color:#04202a;font-weight:700;font:inherit;cursor:pointer}
+button.alt{background:#29435e;color:white}button.good{background:var(--green);color:#06271b}button.bad{background:#572a38;color:#ffe9ee}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab.on{background:var(--cyan);color:#04202a}.hide{display:none!important}
+table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--cyan)}.scroll{overflow:auto}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}.checks label{display:flex;gap:8px;align-items:center;background:#091a2b;border:1px solid var(--line);border-radius:8px;padding:8px}.checks input{width:auto;margin:0}
+#msg{padding:10px;border-radius:9px;margin:10px 0;background:#14364a}.err{background:#512431!important}.ok{background:#164332!important}
+.stat{padding:10px;background:#0a1a2c;border:1px solid var(--line);border-radius:9px}.stat b{display:block;font-size:22px;color:var(--cyan)}
+</style></head>
+<body><main>
+<header class="grid"><div><h1>SMART LAB 2.0</h1><div class="muted">إدارة أسماء المناوبات والمواقع الثابتة ومجاميع A / B / C / D</div></div><div><button id="logout" class="alt hide">تسجيل الخروج</button></div></header>
+<div id="msg" class="hide"></div>
+<section id="login" class="card" style="max-width:460px;margin:35px auto">
+<h2>دخول مدير النظام</h2><label>البريد الإلكتروني</label><input id="email" type="email">
+<label>كلمة المرور</label><input id="password" type="password"><button id="loginBtn">دخول</button> <button id="forgotBtn" class="alt" type="button">نسيت كلمة المرور؟</button>
+<p class="muted">الدخول متاح لحساب يحمل صلاحية مدير النظام فقط. عند نسيان كلمة المرور، أدخل بريدك الإلكتروني ثم اضغط زر الاستعادة.</p></section>
+<div id="app" class="hide">
+<section class="card"><h2>ملخص</h2><div class="grid">
+<div class="stat"><b id="pending">0</b><span class="muted">أسماء بانتظار المراجعة</span></div>
+<div class="stat"><b id="members">0</b><span class="muted">أعضاء مجموعات فعالون</span></div>
+<div class="stat"><b id="placed">0</b><span class="muted">موظفون لديهم مواقع ثابتة</span></div>
+<div class="stat"><b id="locs">0</b><span class="muted">مواقع فعالة</span></div></div></section>
+<nav class="tabs"><button class="tab on" data-tab="draft">مراجعة الأسماء</button><button class="tab alt" data-tab="places">توزيع المواقع</button><button class="tab alt" data-tab="groups">المجموعات</button></nav>
+<section id="draft" class="card"><h2>مراجعة جدول المناوبات</h2><p class="muted">اربط الاسم بسجل موظف فعال. حدّد له موقعاً ثابتاً قبل اعتماد المجموعة. لا تنشئ هذه الصفحة حسابات دخول.</p>
+<select id="filter"><option value="all">كل الحالات</option><option value="needs_review">بانتظار المراجعة</option><option value="verified">تمت المطابقة</option><option value="activated">تم الاعتماد</option><option value="rejected">مرفوض</option></select>
+<div class="scroll"><table><thead><tr><th>المجموعة</th><th>الاسم</th><th>الحالة</th><th>ربط الموظف</th><th>إجراء</th></tr></thead><tbody id="draftRows"></tbody></table></div></section>
+<section id="places" class="card hide"><h2>المواقع الثابتة للموظف</h2><p class="muted">تظل المواقع مرتبطة بالموظف ولا تتغير بتغير مجموعة المناوبة. يمكن اختيار موقع أو أكثر، والموظف يختار موقعاً أو موقعين عند بدء الجلسة.</p>
+<div class="grid"><div><label>الموظف</label><select id="placeEmployee"></select><h3>اختر المواقع المسموح بها</h3><div id="checks" class="checks"></div>
+<label>ملاحظة</label><textarea id="placeNotes"></textarea><button id="savePlaces" class="good">حفظ المواقع</button></div>
+<div><h3>المواقع الحالية</h3><div id="currentPlaces" class="muted"></div></div></div></section>
+<section id="groups" class="card hide"><h2>عضوية مجموعات المناوبة</h2><p class="muted">المجموعة تحدد يوم المناوبة فقط، ولا تغيّر المواقع الثابتة للموظف.</p>
+<div class="grid"><div><label>الموظف</label><select id="groupEmployee"></select><label>المجموعة</label><select id="groupCode"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+<label><input id="groupActive" type="checkbox" checked style="width:auto"> عضوية فعالة</label><label>ملاحظة</label><textarea id="groupNotes"></textarea><button id="saveGroup" class="good">حفظ المجموعة</button></div>
+<div><h3>أعداد المجموعات</h3><div id="groupCounts" class="grid"></div></div></div>
+<h3>الموظفون ومواقعهم</h3><div class="scroll"><table><thead><tr><th>الموظف</th><th>رقم الموظف</th><th>الحالة</th><th>المجموعة</th><th>المواقع الثابتة</th></tr></thead><tbody id="memberRows"></tbody></table></div></section>
+</div></main>
+<script>
+(()=>{
+const URL="https://gwjwsebptagbahslesec.supabase.co",KEY="sb_publishable_XE5W4BmFlrHjlLQO-xrdig_PBfjDdC1";
+const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
+let drafts=[],employees=[],locations=[],rows=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const call=async(n,a={})=>{let{data,error}=await db.rpc(n,a);if(error)throw error;return data};
+function say(t,k=""){ $("msg").textContent=t;$("msg").className=k==="err"?"err":k==="ok"?"ok":"";$("msg").classList.remove("hide");scrollTo(0,0);}
+async function auth(){
+ let{data:{session}}=await db.auth.getSession();if(!session){$("login").classList.remove("hide");$("app").classList.add("hide");$("logout").classList.add("hide");return false;}
+ if(!(await call("smart_lab_is_admin")))throw Error("الحساب لا يملك صلاحية مدير النظام");
+ $("login").classList.add("hide");$("app").classList.remove("hide");$("logout").classList.remove("hide");return true;
+}
+async function load(){
+ [drafts,employees,locations,rows]=await Promise.all([
+ call("smart_lab_admin_list_roster_draft"),call("smart_lab_admin_employee_picker"),
+ call("smart_lab_admin_list_active_locations"),call("smart_lab_admin_list_employee_locations")]);
+ employees=employees.filter(e=>e.account_status==="فعال");
+ $("pending").textContent=drafts.filter(d=>d.verification_status==="needs_review").length;
+ $("members").textContent=new Set(rows.filter(x=>x.group_active).map(x=>x.employee_id)).size;
+ $("placed").textContent=new Set(rows.filter(x=>x.location_active).map(x=>x.employee_id)).size;
+ $("locs").textContent=locations.length;
+ let opts=employees.map(e=>`<option value="${e.employee_id}">${esc(e.full_name)} — ${esc(e.employee_number)}</option>`).join("");
+ $("placeEmployee").innerHTML=opts;$("groupEmployee").innerHTML=opts;
+ renderDraft();renderChecks();renderMembers();
+}
+function renderDraft(){
+ let f=$("filter").value,ds=drafts.filter(d=>f==="all"||d.verification_status===f);
+ $("draftRows").innerHTML=ds.map(d=>{
+ let options=employees.map(e=>`<option value="${e.employee_id}" ${d.linked_employee_id===e.employee_id?"selected":""}>${esc(e.full_name)} (${esc(e.employee_number)})</option>`).join("");
+ let locked=d.verification_status==="activated";
+ return `<tr><td>${esc(d.group_code)}</td><td>${esc(d.display_name)}<div class="muted">${esc(d.notes||"")}</div></td><td>${esc(({needs_review:"بانتظار المراجعة",verified:"تمت المطابقة",activated:"تم الاعتماد",rejected:"مرفوض"})[d.verification_status])}</td><td>${locked?esc(d.linked_employee_name||""): `<select id="emp_${d.id}"><option value="">اختر موظفاً فعالاً</option>${options}</select>`}</td><td>${locked?'<b>معتمد</b>':`<button class="alt" onclick="linkName('${d.id}')">ربط</button><button class="good" ${d.verification_status!=="verified"||!d.linked_employee_id?"disabled":""} onclick="activateName('${d.id}')">اعتماد</button><button class="bad" onclick="rejectName('${d.id}')">رفض</button>`}</td></tr>`;
+ }).join("")||'<tr><td colspan="5">لا توجد أسماء.</td></tr>';
+}
+function renderChecks(){
+ let id=$("placeEmployee").value,active=new Set(rows.filter(r=>r.employee_id===id&&r.location_active).map(r=>r.location_id));
+ $("checks").innerHTML=locations.map(l=>`<label><input type="checkbox" value="${l.location_id}" ${active.has(l.location_id)?"checked":""}>${esc(l.location_name)}</label>`).join("");
+ let names=rows.filter(r=>r.employee_id===id&&r.location_active).map(r=>r.location_name).filter(Boolean);
+ $("currentPlaces").innerHTML=names.length?names.map(n=>`<p>${esc(n)}</p>`).join(""):"لا توجد مواقع ثابتة مسجلة.";
+}
+function renderMembers(){
+ let counts={A:new Set(),B:new Set(),C:new Set(),D:new Set()},m=new Map();
+ rows.forEach(r=>{if(!m.has(r.employee_id))m.set(r.employee_id,{name:r.employee_name,no:r.employee_number,status:r.employee_status,group:"—",places:[]});
+ let x=m.get(r.employee_id);if(r.group_active&&r.group_code){x.group=r.group_code;counts[r.group_code]?.add(r.employee_id);}
+ if(r.location_active&&r.location_name)x.places.push(r.location_name);});
+ $("groupCounts").innerHTML=["A","B","C","D"].map(g=>`<div class="stat"><b>${counts[g].size}</b><span class="muted">المجموعة ${g}</span></div>`).join("");
+ $("memberRows").innerHTML=[...m.values()].map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.no)}</td><td>${esc(x.status)}</td><td>${esc(x.group)}</td><td>${esc([...new Set(x.places)].join("، ")||"غير محدد")}</td></tr>`).join("")||'<tr><td colspan="5">لا توجد سجلات.</td></tr>';
+}
+window.linkName=async id=>{try{let emp=$("emp_"+id).value;if(!emp)throw Error("اختر الموظف أولاً");await call("smart_lab_admin_link_roster_draft",{p_draft_id:id,p_employee_id:emp,p_notes:null});say("تم ربط الاسم. عيّن المواقع الثابتة قبل الاعتماد.","ok");await load();}catch(e){say(e.message,"err")}};
+window.activateName=async id=>{try{if(!confirm("تأكيد اعتماد الموظف ضمن المجموعة؟"))return;await call("smart_lab_admin_activate_roster_draft",{p_draft_id:id,p_notes:null});say("تم اعتماد المجموعة.","ok");await load();}catch(e){say(e.message,"err")}};
+window.rejectName=async id=>{try{if(!confirm("رفض هذا الاسم؟"))return;await call("smart_lab_admin_review_roster_draft",{p_draft_id:id,p_decision:"rejected",p_notes:"رفض من لوحة الإدارة"});say("تم رفض السجل.","ok");await load();}catch(e){say(e.message,"err")}};
+$("loginBtn").onclick=async()=>{try{let{error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(await auth())await load();say("تم تسجيل الدخول.","ok");}catch(e){say(e.message,"err")}};
+$("forgotBtn").onclick=async()=>{try{const email=$("email").value.trim();if(!email)throw Error("أدخل بريدك الإلكتروني أولاً.");const redirectTo=new URL("update-password.html",window.location.href).href;const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;say("إذا كان البريد مسجلاً، فسيصلك رابط إعادة تعيين كلمة المرور. افحص الوارد والرسائل غير المرغوب بها.","ok");}catch(e){say(e.message||"تعذر إرسال رابط الاستعادة.","err")}};
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("filter").onchange=renderDraft;$("placeEmployee").onchange=renderChecks;
+$("savePlaces").onclick=async()=>{try{let ids=[...$("checks").querySelectorAll("input:checked")].map(x=>x.value);if(!ids.length)throw Error("اختر موقعاً واحداً على الأقل");await call("smart_lab_admin_set_employee_locations",{p_employee_id:$("placeEmployee").value,p_location_ids:ids,p_notes:$("placeNotes").value||null});say("تم حفظ المواقع الثابتة.","ok");$("placeNotes").value="";await load();}catch(e){say(e.message,"err")}};
+$("saveGroup").onclick=async()=>{try{await call("smart_lab_admin_set_duty_group",{p_employee_id:$("groupEmployee").value,p_group_code:$("groupCode").value,p_active:$("groupActive").checked,p_notes:$("groupNotes").value||null});say("تم تحديث المجموعة.","ok");$("groupNotes").value="";await load();}catch(e){say(e.message,"err")}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");["draft","places","groups"].forEach(t=>$(t).classList.toggle("hide",t!==b.dataset.tab));});
+db.auth.onAuthStateChange(async(_e,s)=>{if(s){try{if(await auth())await load()}catch(e){say(e.message,"err")}}});
+auth().then(ok=>ok?load():null).catch(e=>say(e.message,"err"));
+})();
+</script></body></html>
