@@ -1,223 +1,569 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123b64">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>SMART LAB | بوابة الخفير</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#123b64;--blue:#1976d2;--pale:#eef6fc;--ink:#183247;--muted:#6b7d8d;--line:#dce7ef}
-*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
-button,input{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:12px 15px;font-weight:800}button:disabled{opacity:.5;cursor:not-allowed}
-.top{background:linear-gradient(135deg,#123b64,#1769a8);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
-.top-inner,.wrap{max-width:760px;margin:auto}.brand{font-size:13px;font-weight:900}h1{font-size:25px;margin:8px 0 4px}.sub{font-size:13px;color:#d8e9f7}
-.wrap{padding:18px 14px 36px}.card,.attendance-card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px;box-shadow:0 5px 18px #1832470b}
-.hidden{display:none!important}label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}input{width:100%;border:1px solid #cbd9e4;border-radius:11px;padding:13px;background:white;color:var(--ink)}
-.primary{background:var(--blue);color:white;width:100%;margin-top:15px}.secondary{background:var(--pale);color:var(--navy)}.logout{background:#ffffff20;color:white;border:1px solid #ffffff55}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.welcome{font-weight:900;font-size:18px}.muted{color:var(--muted);font-size:13px}
-.section-title{font-size:17px;font-weight:900;margin:5px 2px 12px}.notice{padding:12px;border-radius:11px;margin:12px 0;font-size:13px;display:none;line-height:1.8}.notice.show{display:block}.notice.error{background:#fff0ef;color:#b42318}.notice.ok{background:#eaf7ef;color:#12643f}
-.small{font-size:11px;color:var(--muted);line-height:1.8;margin-top:12px}.forgot{width:100%;margin-top:10px;background:var(--pale);color:var(--navy)}
-.location-option{display:flex;align-items:center;gap:9px;margin:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:#f8fbfd}.location-option input{width:18px;height:18px;margin:0;padding:0;flex:0 0 18px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;text-align:center}.stat b{display:block;font-size:23px;color:var(--navy)}.stat span{font-size:11px;color:var(--muted)}
-.order{border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:11px;background:white}.order.urgent{border-right:5px solid #b42318}.order.high{border-right:5px solid #b54708}.order.normal{border-right:5px solid var(--blue)}
-.order h3{font-size:18px;margin:12px 0 5px}.details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}.detail{background:#f6f9fb;border-radius:10px;padding:9px}.detail small{display:block;color:var(--muted);font-size:11px}.detail strong{font-size:13px;overflow-wrap:anywhere}
-.status,.priority-badge{display:inline-block;padding:6px 10px;border-radius:30px;font-size:12px;font-weight:900}.action{width:100%;background:var(--navy);color:white;margin-top:5px}
-.attendance-status{padding:12px;border-radius:11px;background:#eef6fc;margin:12px 0;line-height:1.8;font-size:14px}.attendance-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checkin-btn{background:#087647;color:white}.checkout-btn{background:#b42318;color:white}.attendance-time{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.8}
-@media(max-width:420px){.stats{gap:6px}.stat{padding:10px 5px}.stat b{font-size:20px}.top{padding-top:19px}}
+:root {
+  --navy:#123b64;
+  --blue:#1976d2;
+  --bg:#f2f6fb;
+  --ink:#182f46;
+  --muted:#718096;
+  --line:#dce5ef;
+  --green:#087647;
+  --red:#b42318;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif
+}
+button,input{font:inherit}
+button{
+  cursor:pointer;border:0;border-radius:11px;padding:13px 16px;
+  font-weight:800
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.top{
+  background:linear-gradient(135deg,#123b64,#1769a8);
+  color:white;padding:24px 18px;border-radius:0 0 24px 24px
+}
+.wrap{max-width:760px;margin:auto;padding:18px 14px 40px}
+.brand{font-size:13px;font-weight:900;letter-spacing:1px}
+h1{font-size:24px;margin:12px 0 5px}
+.sub{font-size:13px;color:#d8e9f7}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:17px;padding:17px;margin-bottom:14px;
+  box-shadow:0 5px 18px #1832470b
+}
+h2{font-size:17px;margin:0 0 13px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 7px}
+input,select{
+  width:100%;padding:13px;border:1px solid #cbd5e1;
+  border-radius:10px;background:white;color:var(--ink)
+}
+.primary{background:var(--blue);color:white;width:100%;margin-top:12px}
+.secondary{background:#eaf2fb;color:var(--navy)}
+.danger{background:#fff0ef;color:var(--red)}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px;line-height:1.8}
+.notice{
+  display:none;padding:12px;border-radius:10px;margin-bottom:12px;
+  line-height:1.7;font-size:13px
+}
+.notice.show{display:block}
+.notice.error{background:#fff0ef;color:var(--red)}
+.notice.ok{background:#eaf7ef;color:var(--green)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{
+  background:#f5f8fc;border:1px solid var(--line);
+  padding:13px 7px;border-radius:13px;text-align:center
+}
+.stat b{display:block;font-size:23px;color:var(--navy)}
+.stat span{font-size:11px;color:var(--muted)}
+.order{
+  border:1px solid var(--line);border-radius:14px;
+  padding:14px;margin-top:12px;background:white
+}
+.order.urgent{border-right:5px solid #b42318}
+.order.high{border-right:5px solid #d97706}
+.order.normal{border-right:5px solid #1976d2}
+.order h3{margin:12px 0 6px;font-size:18px}
+.tag{
+  display:inline-block;padding:5px 10px;border-radius:30px;
+  background:#eaf2fb;font-size:12px;font-weight:800
+}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.detail{background:#f5f8fc;padding:10px;border-radius:9px}
+.detail small{display:block;color:var(--muted);font-size:11px}
+.detail strong{font-size:13px;overflow-wrap:anywhere}
+.action{background:var(--navy);color:white;width:100%;margin-top:12px}
+@media(max-width:420px){
+ .stats{gap:5px}.stat{padding:10px 3px}.stat b{font-size:20px}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-inner"><div class="row"><div class="brand">SMART LAB</div><button id="logoutBtn" class="logout hidden" type="button">تسجيل الخروج</button></div><h1>بوابة الخفير</h1><div class="sub">إدارة طلبات سحب الدم ومتابعة الخفارة</div></div></header>
+
+<header class="top">
+  <div class="wrap" style="padding:0 14px">
+    <div class="brand">SMART LAB 1</div>
+    <h1>بوابة الخفير</h1>
+    <div class="sub">إدارة جلسة العمل وطلبات سحب العينات</div>
+  </div>
+</header>
+
 <main class="wrap">
-<div id="notice" class="notice" role="status" aria-live="polite"></div>
-<section id="loginCard" class="card">
-<h2 style="margin:0 0 5px;font-size:20px">تسجيل الدخول</h2><div class="muted">استخدم بريدك الإلكتروني وكلمة المرور المسجلين في النظام.</div>
-<form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required placeholder="name@example.com"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required placeholder="أدخل كلمة المرور"><button id="loginBtn" class="primary" type="submit">دخول إلى حسابي</button></form>
-<button id="forgotPasswordBtn" class="forgot" type="button">نسيت كلمة المرور؟</button><p class="small">هذه الصفحة مخصصة للموظفين المسجلين. لا تشارك كلمة المرور مع أي شخص.</p>
-</section>
-<section id="dashboard" class="hidden">
-<div class="card"><div class="row"><div><div class="muted">مرحباً بك</div><div id="employeeName" class="welcome">الموظف</div><div id="employeeEmail" class="muted"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="adminPanelBtn" class="secondary hidden" type="button">لوحة الإدارة</button><button id="refreshBtn" class="secondary" type="button">تحديث الطلبات</button></div></div><div id="lastUpdate" class="small">لم يتم التحديث بعد</div></div>
-<section class="card" id="locationsCard"><div class="section-title">مواقع خفارتك</div><div class="muted">اختر موقعاً واحداً أو موقعين فقط، ثم اعتمد اختيارك. يبقى الاختيار مثبتاً خلال جلسة المتصفح الحالية.</div><div id="locationsList" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px"><div class="muted">جارٍ تحميل المواقع...</div></div><button id="confirmLocationsBtn" class="primary" type="button" disabled>اعتماد المواقع المختارة</button><div id="locationsHint" class="small">يجب اختيار موقع واحد أو موقعين.</div></section>
-<section class="attendance-card"><div class="section-title">الحضور والانصراف</div><div id="attendanceStatus" class="attendance-status">جارٍ تحميل حالة الدوام...</div><div class="attendance-buttons"><button id="checkInBtn" class="checkin-btn" type="button">تسجيل الحضور</button><button id="checkOutBtn" class="checkout-btn" type="button" disabled>تسجيل الانصراف</button></div><div id="attendanceTime" class="attendance-time"></div><div style="margin-top:14px"><button id="gpsTestBtn" class="secondary" type="button" style="width:100%">فحص GPS فقط (بدون تسجيل حضور)</button><div id="gpsTestResult" class="attendance-time" style="white-space:pre-line"></div></div></section>
-<div class="stats"><div class="stat"><b id="newCount">0</b><span>طلبات جديدة</span></div><div class="stat"><b id="activeCount">0</b><span>قيد العمل</span></div><div class="stat"><b id="doneCount">0</b><span>مكتملة</span></div></div>
-<div class="section-title">الطلبات المسندة إليك</div><div id="ordersList"></div>
-</section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <div id="notice" class="notice" role="status"></div>
+
+  <section id="loginCard" class="card">
+    <h2>تسجيل الدخول</h2>
+    <p class="muted">استخدم حساب الموظف المسجل في النظام.</p>
+    <form id="loginForm">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password"
+        autocomplete="current-password" required>
+      <button id="loginBtn" class="primary" type="submit">دخول إلى حسابي</button>
+    </form>
+    <button id="forgotBtn" class="secondary" style="width:100%">
+      نسيت كلمة المرور؟
+    </button>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div>
+          <div class="muted">مرحباً بك</div>
+          <h2 id="employeeName">الموظف</h2>
+          <div id="employeeNumber" class="muted"></div>
+        </div>
+        <button id="logoutBtn" class="danger">خروج</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>جلسة العمل</h2>
+      <div id="sessionStatus" class="muted">
+        جارٍ التحقق من جلسة العمل...
+      </div>
+      <div id="sessionDetails" class="details hidden"></div>
+      <button id="refreshBtn" class="secondary" style="width:100%">
+        تحديث البيانات
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>إحصائيات الطلبات</h2>
+      <div class="stats">
+        <div class="stat">
+          <b id="waitingCount">0</b>
+          <span>طلبات انتظار</span>
+        </div>
+        <div class="stat">
+          <b id="openCount">0</b>
+          <span>طلباتي المفتوحة</span>
+        </div>
+        <div class="stat">
+          <b id="progressCount">0</b>
+          <span>قيد التنفيذ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <h2>قائمة الطلبات</h2>
+        <span class="tag">حسب الأولوية</span>
+      </div>
+      <button id="claimBtn" class="primary">
+        استلام الطلب التالي
+      </button>
+      <div id="ordersList">
+        <p class="muted">جارٍ تحميل قائمة العمل...</p>
+      </div>
+    </div>
+  </section>
+</main>
+
 <script>
 "use strict";
-const SUPABASE_URL="https://gwjwsebptagbahslesec.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_XE5W4BmFlrHjlLQO-xrdig_PBfjDdC1";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=id=>document.getElementById(id);
-let refreshTimer=null,loadingOrders=false,currentUser=null,attendanceBusy=false;
-let assignedLocations=[],selectedLocationIds=[],locationsLocked=false;
 
-function showNotice(message,type="error"){const box=$("notice");box.textContent=message;box.className="notice show "+type;window.scrollTo({top:0,behavior:"smooth"});}
-function hideNotice(){$("notice").className="notice";$("notice").textContent="";}
-function esc(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);}
-function formatDate(value){if(!value)return "—";const d=new Date(value);if(isNaN(d.getTime()))return "—";return new Intl.DateTimeFormat("ar-IQ",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Baghdad"}).format(d);}
-function getLocationStorageKey(){return currentUser?"smart_lab_locations_"+currentUser.id:null;}
-function nextStatus(s){return ({"جديد":"تم الاستلام","تم الاستلام":"قيد التنفيذ","قيد التنفيذ":"تم سحب العينة","تم سحب العينة":"مكتمل"})[s]||null;}
-function statusLabel(s){return ({"جديد":"استلام الطلب","تم الاستلام":"بدء التنفيذ","قيد التنفيذ":"تأكيد سحب العينة","تم سحب العينة":"إكمال الطلب"})[s]||"";}
-function priorityOrder(p){return ({"فوري":0,"مستعجل":1,"اعتيادي":2})[p]??3;}
-function priorityClass(p){return ({"فوري":"#fee4e2","مستعجل":"#ffead5","اعتيادي":"#eaf2ff"})[p]||"#eaf2ff";}
-function orderClass(p){return ({"فوري":"urgent","مستعجل":"high","اعتيادي":"normal"})[p]||"normal";}
+const SUPABASE_URL =
+  "https://gwjwsebptagbahslesec.supabase.co";
 
-async function checkAdminAccess(){
- $("adminPanelBtn").classList.add("hidden");if(!currentUser)return;
- try{const {data,error}=await supabaseClient.rpc("smart_lab_is_admin");if(error)throw error;if(data===true)$("adminPanelBtn").classList.remove("hidden");}
- catch(e){console.warn("تعذر التحقق من صلاحية الإدارة:",e.message);}
-}
-$("adminPanelBtn").addEventListener("click",()=>{if(currentUser)location.href="./admin.html";});
-async function getEmployeeName(user){
- $("employeeName").textContent="جارٍ تحميل الاسم...";$("employeeEmail").textContent=user.email||"";
- const {data,error}=await supabaseClient.from("الموظفون").select('"الاسم الكامل"').eq("معرف حساب الدخول",user.id).maybeSingle();
- if(error)console.warn(error.message);$("employeeName").textContent=data?.["الاسم الكامل"]||"الموظف";
+const SUPABASE_ANON_KEY =
+  "sb_publishable_XE5W4BmFlrHjlLQO-xrdig_PBfjDdC1";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let busy = false;
+let refreshTimer = null;
+
+function notice(message,type="error"){
+  const el=$("notice");
+  el.textContent=message;
+  el.className="notice show "+type;
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-function updateLocationsHint(){
- const names=assignedLocations.filter(x=>selectedLocationIds.includes(x.location_id)).map(x=>x.location_name);
- $("locationsHint").textContent=locationsLocked?"المواقع المعتمدة: "+names.join("، ")+" — مثبتة لهذه الجلسة.":names.length?"المواقع المختارة: "+names.join("، ")+" — اعتمدها للمتابعة.":"اختر موقعاً واحداً أو موقعين.";
+function clearNotice(){
+  $("notice").textContent="";
+  $("notice").className="notice";
 }
-function renderAssignedLocations(){
- const list=$("locationsList");
- if(!assignedLocations.length){list.innerHTML='<div class="muted">لا توجد مواقع فعالة مكلف بها.</div>';$("confirmLocationsBtn").disabled=true;return;}
- list.innerHTML=assignedLocations.map(loc=>`<label class="location-option"><input class="location-check" type="checkbox" value="${esc(loc.location_id)}" ${selectedLocationIds.includes(loc.location_id)?"checked":""} ${locationsLocked?"disabled":""}><span>${esc(loc.location_name)}</span></label>`).join("");
- document.querySelectorAll(".location-check").forEach(input=>input.addEventListener("change",()=>{
-  if(locationsLocked)return;
-  const next=[...document.querySelectorAll(".location-check:checked")].map(x=>x.value);
-  if(next.length>2){input.checked=false;showNotice("مسموح باختيار موقعين فقط كحد أقصى.");return;}
-  selectedLocationIds=next;$("confirmLocationsBtn").disabled=next.length===0;updateLocationsHint();
- }));
- $("confirmLocationsBtn").disabled=locationsLocked||selectedLocationIds.length===0;
- $("confirmLocationsBtn").textContent=locationsLocked?"تم اعتماد المواقع":"اعتماد المواقع المختارة";updateLocationsHint();
-}
-async function loadAssignedLocations(){
- $("locationsList").innerHTML='<div class="muted">جارٍ تحميل المواقع...</div>';
- const {data,error}=await supabaseClient.rpc("get_my_assigned_locations");if(error)throw error;
- assignedLocations=Array.isArray(data)?data:[];
- let saved=[];try{saved=JSON.parse(sessionStorage.getItem(getLocationStorageKey())||"[]");}catch{}
- const valid=assignedLocations.map(x=>x.location_id);
- if(Array.isArray(saved)&&saved.length>=1&&saved.length<=2&&saved.every(id=>valid.includes(id))){selectedLocationIds=saved;locationsLocked=true;}
- else{selectedLocationIds=[];locationsLocked=false;}
- renderAssignedLocations();
-}
-$("confirmLocationsBtn").addEventListener("click",()=>{
- if(locationsLocked)return;
- if(selectedLocationIds.length<1||selectedLocationIds.length>2){showNotice("يجب اختيار موقع واحد أو موقعين فقط.");return;}
- sessionStorage.setItem(getLocationStorageKey(),JSON.stringify(selectedLocationIds));
- locationsLocked=true;renderAssignedLocations();loadOrders();showNotice("تم اعتماد المواقع لهذه الجلسة.","ok");
-});
 
-async function loadOrders(options={}){
- if(loadingOrders||!currentUser)return;loadingOrders=true;const b=$("refreshBtn"),old=b.textContent;b.disabled=true;b.textContent="جارٍ التحديث...";
- try{
-  if(!locationsLocked||!selectedLocationIds.length){$("newCount").textContent="0";$("activeCount").textContent="0";$("doneCount").textContent="0";$("ordersList").innerHTML='<div class="card">اعتمد موقعاً أو موقعين لعرض الطلبات.</div>';return;}
-  const {data,error}=await supabaseClient.rpc("get_my_blood_requests_for_locations",{p_location_ids:selectedLocationIds});if(error)throw error;
-  const orders=Array.isArray(data)?[...data]:[];orders.sort((a,b)=>priorityOrder(a.priority)-priorityOrder(b.priority)||new Date(a.request_time||0)-new Date(b.request_time||0));
-  $("newCount").textContent=orders.filter(x=>x.request_status==="جديد").length;
-  $("activeCount").textContent=orders.filter(x=>["تم الاستلام","قيد التنفيذ","تم سحب العينة"].includes(x.request_status)).length;
-  $("doneCount").textContent=orders.filter(x=>x.request_status==="مكتمل").length;
-  if(!orders.length){$("ordersList").innerHTML='<div class="card" style="text-align:center;padding:25px">لا توجد طلبات مسندة إليك حالياً.</div>';}
-  else $("ordersList").innerHTML=orders.map(o=>{
-   const next=nextStatus(o.request_status),notes=o.notes||o.request_notes||o.notes_text||"";
-   return `<article class="order ${orderClass(o.priority)}"><div class="row"><span>${esc(o.request_number)}</span><span class="status">${esc(o.request_status)}</span></div><h3>${esc(o.patient_name||"بدون اسم")}</h3><div class="muted">وقت الطلب: ${esc(formatDate(o.request_time))}</div><p><b>الأولوية:</b> ${esc(o.priority||"غير محددة")}</p><div class="details"><div class="detail"><small>رقم الغرفة</small><strong>${esc(o.room_number)}</strong></div><div class="detail"><small>الموقع</small><strong>${esc(o.location_name)}</strong></div><div class="detail"><small>الجنس</small><strong>${esc(o.gender)}</strong></div><div class="detail"><small>نوع الردهة</small><strong>${esc(o.ward_type)}</strong></div></div>${notes?`<p>${esc(notes)}</p>`:""}${next?`<button class="action" data-id="${esc(o.request_id)}" data-status="${esc(next)}">${statusLabel(o.request_status)}</button>`:""}</article>`;
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function dateTime(value){
+  if(!value)return "—";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime()))return "—";
+  return new Intl.DateTimeFormat("ar-IQ",{
+    dateStyle:"medium",
+    timeStyle:"short",
+    timeZone:"Asia/Baghdad"
+  }).format(d);
+}
+
+function nextStatus(status){
+  return ({
+    "جديد":"تم الاستلام",
+    "تم الاستلام":"قيد التنفيذ",
+    "قيد التنفيذ":"تم سحب العينة",
+    "تم سحب العينة":"مكتمل"
+  })[status] || null;
+}
+
+function actionLabel(status){
+  return ({
+    "جديد":"استلام الطلب",
+    "تم الاستلام":"بدء التنفيذ",
+    "قيد التنفيذ":"تأكيد سحب العينة",
+    "تم سحب العينة":"إكمال الطلب"
+  })[status] || "";
+}
+
+function priorityClass(priority){
+  if(["فوري","طارئة"].includes(priority))return "urgent";
+  if(["مستعجل","عاجلة"].includes(priority))return "high";
+  return "normal";
+}
+
+async function rpc(name,args={}){
+  const {data,error}=await db.rpc(name,args);
+  if(error)throw error;
+  return data;
+}
+
+async function loadHome(){
+  const home=await rpc("smart_lab_employee_home");
+
+  if(!home || !home.employee){
+    throw new Error("تعذر تحميل بيانات الموظف.");
+  }
+
+  $("employeeName").textContent=
+    home.employee.name || "الموظف";
+
+  $("employeeNumber").textContent=
+    home.employee.employee_number
+      ? "رقم الموظف: "+home.employee.employee_number
+      : "";
+
+  const session=home.session;
+
+  if(!session){
+    $("sessionStatus").textContent=
+      "لا توجد جلسة عمل فعالة. يجب معالجة ربط بدء الدوام بالمجموعات الجديدة في قاعدة البيانات قبل تشغيل هذه الميزة.";
+    $("sessionDetails").classList.add("hidden");
+    $("claimBtn").disabled=true;
+    $("ordersList").innerHTML=
+      '<p class="muted">لا يمكن استلام الطلبات دون جلسة عمل فعالة.</p>';
+    $("waitingCount").textContent="0";
+    $("openCount").textContent="0";
+    $("progressCount").textContent="0";
+    return;
+  }
+
+  $("sessionStatus").textContent="جلسة العمل فعالة";
+
+  const locations=(session.locations || [])
+    .map(x=>x.location_name)
+    .filter(Boolean).join("، ");
+
+  $("sessionDetails").classList.remove("hidden");
+  $("sessionDetails").innerHTML=`
+    <div class="detail">
+      <small>نوع الخفارة</small>
+      <strong>${escapeHTML(session.shift_kind)}</strong>
+    </div>
+    <div class="detail">
+      <small>المواقع</small>
+      <strong>${escapeHTML(locations || "—")}</strong>
+    </div>
+    <div class="detail">
+      <small>بداية الجلسة</small>
+      <strong>${escapeHTML(dateTime(session.started_at))}</strong>
+    </div>
+    <div class="detail">
+      <small>نهاية الجلسة</small>
+      <strong>${escapeHTML(dateTime(session.scheduled_end_at))}</strong>
+    </div>
+  `;
+
+  $("waitingCount").textContent=
+    home.queue?.waiting ?? 0;
+
+  $("openCount").textContent=
+    home.queue?.my_open ?? 0;
+
+  $("progressCount").textContent=
+    home.queue?.my_in_progress ?? 0;
+
+  $("claimBtn").disabled=false;
+  await loadWorklist();
+}
+
+async function loadWorklist(){
+  const result=await rpc("smart_lab_employee_worklist");
+  const requests=Array.isArray(result?.requests)
+    ? result.requests : [];
+
+  $("waitingCount").textContent=
+    result?.waiting_count ?? 0;
+
+  $("openCount").textContent=requests.length;
+
+  $("progressCount").textContent=
+    requests.filter(x=>x.status==="قيد التنفيذ").length;
+
+  if(!requests.length){
+    $("ordersList").innerHTML=
+      '<p class="muted">لا توجد طلبات مسندة إليك حالياً.</p>';
+    return;
+  }
+
+  $("ordersList").innerHTML=requests.map(item=>{
+    const next=nextStatus(item.status);
+    return `
+      <article class="order ${priorityClass(item.priority)}">
+        <div class="row">
+          <span class="tag">${escapeHTML(item.number || "طلب")}</span>
+          <span class="tag">${escapeHTML(item.status)}</span>
+        </div>
+
+        <h3>${escapeHTML(item.patient_name || "بدون اسم")}</h3>
+
+        <div class="muted">
+          وقت الطلب: ${escapeHTML(dateTime(item.created_at))}
+        </div>
+
+        <div class="details">
+          <div class="detail">
+            <small>رقم الغرفة</small>
+            <strong>${escapeHTML(item.room || "—")}</strong>
+          </div>
+          <div class="detail">
+            <small>الموقع</small>
+            <strong>${escapeHTML(item.location || "—")}</strong>
+          </div>
+          <div class="detail">
+            <small>الأولوية</small>
+            <strong>${escapeHTML(item.priority || "—")}</strong>
+          </div>
+          <div class="detail">
+            <small>الجنس</small>
+            <strong>${escapeHTML(item.gender || "—")}</strong>
+          </div>
+          <div class="detail">
+            <small>نوع الردهة</small>
+            <strong>${escapeHTML(item.ward_type || "—")}</strong>
+          </div>
+        </div>
+
+        ${item.notes ? `
+          <div class="detail">
+            <small>ملاحظات</small>
+            <strong>${escapeHTML(item.notes)}</strong>
+          </div>` : ""}
+
+        ${next ? `
+          <button class="action"
+            data-request="${escapeHTML(item.id)}"
+            data-status="${escapeHTML(next)}">
+            ${escapeHTML(actionLabel(item.status))}
+          </button>` : ""}
+      </article>
+    `;
   }).join("");
-  document.querySelectorAll(".action[data-id]").forEach(btn=>btn.addEventListener("click",()=>updateStatus(btn.dataset.id,btn.dataset.status,btn)));
-  $("lastUpdate").textContent="آخر تحديث: "+formatDate(new Date());
-  if(options.manual)showNotice("تم تحديث الطلبات بنجاح.","ok");
- }catch(e){console.error(e);showNotice("تعذر تحميل الطلبات: "+e.message);}
- finally{loadingOrders=false;b.disabled=false;b.textContent=old;}
-}
-async function updateStatus(id,status,button){
- if(button.disabled||!confirm(`هل تريد تغيير حالة الطلب إلى "${status}"؟`))return;
- button.disabled=true;const old=button.textContent;button.textContent="جارٍ الحفظ...";
- try{const {data,error}=await supabaseClient.rpc("update_my_blood_request_status",{p_request_id:id,p_new_status:status});if(error)throw error;if(data!==true)throw new Error("لم يتم تأكيد تحديث حالة الطلب.");showNotice("تم تحديث حالة الطلب.","ok");await loadOrders();}
- catch(e){button.disabled=false;button.textContent=old;showNotice("تعذر تحديث حالة الطلب: "+e.message);}
+
+  document.querySelectorAll("[data-request]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      updateStatus(btn.dataset.request,btn.dataset.status,btn);
+    });
+  });
 }
 
-function baghdadToday(){
- const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Baghdad",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),v={};p.forEach(x=>v[x.type]=x.value);return `${v.year}-${v.month}-${v.day}`;
+async function claimNext(){
+  if(busy)return;
+  busy=true;
+  $("claimBtn").disabled=true;
+
+  try{
+    const count=await rpc("smart_lab_claim_waiting_requests");
+    if(Number(count)>0){
+      notice("تم استلام طلب جديد بنجاح.","ok");
+    }else{
+      notice("لا توجد طلبات انتظار متاحة في مواقع جلستك.","ok");
+    }
+    await loadHome();
+  }catch(error){
+    notice("تعذر استلام الطلب: "+error.message);
+  }finally{
+    busy=false;
+    $("claimBtn").disabled=false;
+  }
 }
-async function loadAttendance(){
- if(!currentUser)return;const box=$("attendanceStatus"),time=$("attendanceTime"),inBtn=$("checkInBtn"),outBtn=$("checkOutBtn");box.textContent="جارٍ تحميل حالة الدوام...";time.textContent="";inBtn.disabled=true;outBtn.disabled=true;
- try{
-  const {data:emp,error:ee}=await supabaseClient.from("الموظفون").select("المعرف").eq("معرف حساب الدخول",currentUser.id).maybeSingle();if(ee)throw ee;if(!emp)throw new Error("لم يتم العثور على حساب الموظف.");
-  const {data,error}=await supabaseClient.from("الحضور والانصراف").select("*").eq("معرف الموظف",emp["المعرف"]).eq("تاريخ الدوام",baghdadToday()).order("وقت الحضور",{ascending:false}).limit(1).maybeSingle();if(error)throw error;
-  if(!data){box.textContent="لم يتم تسجيل حضورك اليوم.";inBtn.disabled=false;return;}
-  if(data["وقت الانصراف"]){box.textContent="تم تسجيل الانصراف بنجاح.";time.textContent="الحضور: "+formatDate(data["وقت الحضور"])+" | الانصراف: "+formatDate(data["وقت الانصراف"]);}
-  else{box.textContent="أنت مسجل حضور حالياً.";time.textContent="وقت الحضور: "+formatDate(data["وقت الحضور"]);outBtn.disabled=false;}
- }catch(e){box.textContent="تعذر تحميل حالة الدوام: "+e.message;}
+
+async function updateStatus(id,status,button){
+  if(busy)return;
+
+  if(!confirm("هل تريد تغيير حالة الطلب إلى "+status+"؟"))return;
+
+  busy=true;
+  button.disabled=true;
+
+  try{
+    const result=await rpc("update_my_blood_request_status",{
+      p_request_id:id,
+      p_new_status:status
+    });
+
+    if(result!==true){
+      throw new Error("لم يتم تأكيد تحديث الحالة.");
+    }
+
+    notice("تم تحديث حالة الطلب بنجاح.","ok");
+    await loadHome();
+  }catch(error){
+    notice("تعذر تحديث حالة الطلب: "+error.message);
+    button.disabled=false;
+  }finally{
+    busy=false;
+  }
 }
-function getCurrentGPSPosition(requireAccuracy=true){
- return new Promise((resolve,reject)=>{
-  if(!navigator.geolocation){reject(new Error("هذا المتصفح لا يدعم تحديد الموقع."));return;}
-  navigator.geolocation.getCurrentPosition(pos=>{
-   const latitude=pos.coords.latitude,longitude=pos.coords.longitude,accuracy=pos.coords.accuracy;
-   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||!Number.isFinite(accuracy)){reject(new Error("تعذر قراءة إحداثيات الموقع."));return;}
-   if(requireAccuracy&&accuracy>75){reject(new Error("دقة موقعك "+Math.round(accuracy)+" متر. يجب أن تكون 75 متراً أو أقل."));return;}
-   resolve({latitude,longitude,accuracy});
-  },err=>reject(new Error(err.code===1?"لم تسمح للمتصفح بالوصول إلى الموقع.":err.code===2?"معلومات الموقع غير متاحة.":"انتهت مهلة تحديد الموقع.")),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
- });
+
+async function refreshAll(){
+  if(!currentUser)return;
+  try{
+    await loadHome();
+  }catch(error){
+    notice("تعذر تحديث البيانات: "+error.message);
+  }
 }
-async function attendanceAction(action){
- if(attendanceBusy)return;const isIn=action==="check_in",btn=isIn?$("checkInBtn"):$("checkOutBtn"),old=btn.textContent;
- if(!confirm(isIn?"هل تريد تسجيل حضورك مع التحقق من موقعك؟":"هل تريد تسجيل انصرافك مع التحقق من موقعك؟"))return;
- attendanceBusy=true;btn.disabled=true;btn.textContent="جارٍ تحديد موقعك...";
- try{const pos=await getCurrentGPSPosition();const rpc=isIn?"smart_lab_attendance_check_in":"smart_lab_attendance_check_out";const {data,error}=await supabaseClient.rpc(rpc,{p_latitude:pos.latitude,p_longitude:pos.longitude,p_accuracy_m:pos.accuracy});if(error)throw error;if(data!==true)throw new Error("لم يتم تأكيد التسجيل.");showNotice(isIn?"تم تسجيل الحضور بنجاح.":"تم تسجيل الانصراف بنجاح.","ok");await loadAttendance();}
- catch(e){showNotice("تعذر تسجيل العملية: "+e.message);await loadAttendance();}
- finally{attendanceBusy=false;btn.textContent=old;}
-}
-$("checkInBtn").addEventListener("click",()=>attendanceAction("check_in"));
-$("checkOutBtn").addEventListener("click",()=>attendanceAction("check_out"));
-$("gpsTestBtn").addEventListener("click",async()=>{
- const b=$("gpsTestBtn"),r=$("gpsTestResult");b.disabled=true;b.textContent="جارٍ الفحص...";
- try{const p=await getCurrentGPSPosition(false);const {data,error}=await supabaseClient.rpc("smart_lab_test_geofence",{p_latitude:p.latitude,p_longitude:p.longitude,p_accuracy_m:p.accuracy});if(error)throw error;const d=data||{};r.textContent="دقة الموقع: "+Number(d.gps_accuracy_m).toFixed(1)+" متر\nالمسافة عن المستشفى: "+Number(d.distance_from_hospital_m).toFixed(1)+" متر\nداخل نطاق 200 متر: "+(d.inside_200m_radius?"نعم":"لا")+"\nلم يتم إنشاء سجل حضور.";r.style.color=d.geofence_test_passed?"#087647":"#b42318";}
- catch(e){r.textContent="تعذر فحص GPS: "+e.message;r.style.color="#b42318";}
- finally{b.disabled=false;b.textContent="إعادة فحص GPS فقط (بدون تسجيل حضور)";}
-});
 
 async function showDashboard(user){
- if(user?.app_metadata?.must_change_password===true){location.replace("first-login-password.html");return;}
- currentUser=user;$("loginCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");
- await checkAdminAccess();
- try{await getEmployeeName(user);await loadAssignedLocations();await Promise.all([loadOrders(),loadAttendance()]);startAutoRefresh();}
- catch(e){console.error(e);showNotice("تعذر تحميل بيانات الخفارة: "+e.message);}
+  currentUser=user;
+
+  if(user?.app_metadata?.must_change_password===true){
+    location.replace("./update-password.html");
+    return;
+  }
+
+  $("loginCard").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+
+  await refreshAll();
+
+  if(refreshTimer)clearInterval(refreshTimer);
+
+  refreshTimer=setInterval(()=>{
+    if(document.visibilityState==="visible"){
+      refreshAll();
+    }
+  },30000);
 }
-function startAutoRefresh(){stopAutoRefresh();refreshTimer=setInterval(()=>{if(currentUser&&document.visibilityState==="visible"){loadOrders();loadAttendance();}},60000);}
-function stopAutoRefresh(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}}
-async function routeAfterLogin(user){await showDashboard(user);}
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();hideNotice();$("loginBtn").disabled=true;$("loginBtn").textContent="جارٍ تسجيل الدخول...";
- try{const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(!data.user)throw new Error("لم يتم العثور على المستخدم.");await routeAfterLogin(data.user);}
- catch(err){showNotice("تعذر تسجيل الدخول: "+err.message);}
- finally{$("loginBtn").disabled=false;$("loginBtn").textContent="دخول إلى حسابي";}
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearNotice();
+
+  $("loginBtn").disabled=true;
+  $("loginBtn").textContent="جارٍ تسجيل الدخول...";
+
+  try{
+    const {data,error}=await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+
+    if(error)throw error;
+    if(!data.user)throw new Error("تعذر التحقق من الحساب.");
+
+    await showDashboard(data.user);
+  }catch(error){
+    notice("تعذر تسجيل الدخول: "+error.message);
+  }finally{
+    $("loginBtn").disabled=false;
+    $("loginBtn").textContent="دخول إلى حسابي";
+  }
 });
-$("forgotPasswordBtn").addEventListener("click",async()=>{
- hideNotice();const email=$("email").value.trim();if(!email){showNotice("أدخل بريدك الإلكتروني أولاً.");$("email").focus();return;}
- const b=$("forgotPasswordBtn");b.disabled=true;b.textContent="جارٍ إرسال رابط الاستعادة...";
- try{const redirectUrl=new URL("/update-password.html",location.origin).href;const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:redirectUrl});if(error)throw error;showNotice("تم إرسال رابط الاستعادة إذا كان البريد مسجلاً.","ok");}
- catch(e){showNotice("تعذر إرسال رابط الاستعادة: "+e.message);}
- finally{b.disabled=false;b.textContent="نسيت كلمة المرور؟";}
-});
-$("refreshBtn").addEventListener("click",()=>{loadOrders({manual:true});loadAttendance();});
+
+$("claimBtn").addEventListener("click",claimNext);
+$("refreshBtn").addEventListener("click",refreshAll);
+
 $("logoutBtn").addEventListener("click",async()=>{
- const b=$("logoutBtn");b.disabled=true;
- try{const key=getLocationStorageKey();if(key)sessionStorage.removeItem(key);const {error}=await supabaseClient.auth.signOut();if(error)throw error;currentUser=null;assignedLocations=[];selectedLocationIds=[];locationsLocked=false;stopAutoRefresh();$("dashboard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("adminPanelBtn").classList.add("hidden");$("password").value="";hideNotice();}
- catch(e){showNotice("تعذر تسجيل الخروج: "+e.message);}
- finally{b.disabled=false;}
+  try{
+    const {error}=await db.auth.signOut();
+    if(error)throw error;
+    location.reload();
+  }catch(error){
+    notice("تعذر تسجيل الخروج: "+error.message);
+  }
 });
-supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"||!session){const key=getLocationStorageKey();if(key)sessionStorage.removeItem(key);currentUser=null;assignedLocations=[];selectedLocationIds=[];locationsLocked=false;stopAutoRefresh();$("dashboard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("logoutBtn").classList.add("hidden");}
- if(event==="TOKEN_REFRESHED"&&session?.user)currentUser=session.user;
+
+$("forgotBtn").addEventListener("click",async()=>{
+  const email=$("email").value.trim();
+
+  if(!email){
+    notice("أدخل البريد الإلكتروني أولاً.");
+    $("email").focus();
+    return;
+  }
+
+  try{
+    const {error}=await db.auth.resetPasswordForEmail(email,{
+      redirectTo:new URL("/update-password.html",location.origin).href
+    });
+    if(error)throw error;
+    notice("إذا كان البريد مسجلاً فسيتم إرسال رابط الاستعادة.","ok");
+  }catch(error){
+    notice("تعذر إرسال رابط الاستعادة: "+error.message);
+  }
 });
-async function init(){try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)await routeAfterLogin(data.session.user);}catch(e){showNotice("تعذر التحقق من جلسة الدخول: "+e.message);}}
+
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT" || !session){
+    currentUser=null;
+    if(refreshTimer)clearInterval(refreshTimer);
+    $("dashboard").classList.add("hidden");
+    $("loginCard").classList.remove("hidden");
+  }
+});
+
+async function init(){
+  try{
+    const {data,error}=await db.auth.getSession();
+    if(error)throw error;
+    if(data.session?.user){
+      await showDashboard(data.session.user);
+    }
+  }catch(error){
+    notice("تعذر التحقق من جلسة الدخول: "+error.message);
+  }
+}
+
 init();
-</script>
-<script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./smart-lab-sw.js").catch(e=>console.error("Service Worker:",e)));}
 </script>
 </body>
 </html>
