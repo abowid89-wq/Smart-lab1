@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071426"><title>SMART LAB | مراجعة الخفارات</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243b;--line:#294a66;--text:#eaf4ff;--muted:#9bb1c8;--cyan:#28c7e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#123b58 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.muted,.help{color:var(--muted);font-size:13px;line-height:1.8}
+h1{font-size:23px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}.field{margin:12px 0}
+label{display:block;margin-bottom:7px;color:#c8d9e9;font-size:13px}
+input,select{width:100%;padding:12px;border:1px solid #34536e;border-radius:11px;background:#08182a;color:white;font:inherit}
+input:focus,select:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.btn{padding:11px 15px;border:0;border-radius:10px;background:linear-gradient(100deg,#087fbd,#16a9c8);color:white;font-weight:bold;font:inherit;cursor:pointer}
+.btn.secondary{background:#1b3652;border:1px solid #365773}.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stat{background:#0b1b2d;border:1px solid var(--line);padding:12px;border-radius:12px}
+.stat strong{display:block;color:var(--cyan);font-size:22px;margin-top:6px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}.tab{background:#0b1b2d;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:9px;cursor:pointer}
+.tab.active{background:#16435b;border-color:var(--cyan)}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:850px}th,td{text-align:right;padding:11px;border-bottom:1px solid #1e3a54;font-size:13px;vertical-align:middle}
+th{background:#142c45;color:#b9d5ea;position:sticky;top:0}tr:last-child td{border:0}
+.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#183c53;color:#9ce7f4;font-size:11px}
+.pill.ok{background:#12382f;color:#9bf0d0}.pill.warn{background:#45351b;color:#ffdc91}
+.alert{display:none;padding:12px;border-radius:10px;margin-top:12px;line-height:1.7;overflow-wrap:anywhere}
+.alert.error{display:block;background:#3b1c2a;color:#ffb6be}.alert.ok{display:block;background:#12382f;color:#9bf0d0}
+.hidden{display:none!important}.rowactions{display:flex;gap:6px;flex-wrap:wrap}.small{font-size:12px;padding:7px 9px}
+.empty{text-align:center;color:var(--muted);padding:24px}.login-panel{max-width:470px;margin:8vh auto}
+@media(max-width:650px){.wrap{padding:10px}.stats{grid-template-columns:1fr 1fr}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+  <div><h1>SMART <span style="color:var(--cyan)">LAB</span> / مراجعة جدول الخفارات</h1>
+  <div class="muted">مطابقة أسماء المجموعات A / B / C / D مع حسابات الموظفين قبل الاعتماد</div></div>
+  <button id="logoutBtn" class="btn secondary hidden" type="button">تسجيل الخروج</button>
+</header>
+
+<section id="loginPanel" class="panel login-panel">
+<h2 id="authTitle">دخول مدير النظام</h2>
+<form id="loginForm">
+  <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn" id="loginBtn" type="submit">تسجيل الدخول</button>
+</form>
+<button type="button" id="forgotBtn" class="btn secondary" style="margin-top:12px;width:100%">نسيت كلمة المرور؟</button>
+<form id="resetRequestForm" class="hidden">
+  <div class="field"><label for="resetEmail">البريد الإلكتروني لاستلام رابط الاستعادة</label><input id="resetEmail" type="email" autocomplete="email" placeholder="name@gmail.com" required></div>
+  <button class="btn" id="sendResetBtn" type="submit">إرسال رابط الاستعادة</button>
+  <button type="button" id="cancelResetBtn" class="btn secondary">رجوع</button>
+</form>
+<form id="newPasswordForm" class="hidden">
+  <div class="field"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+  <div class="field"><label for="confirmNewPassword">تأكيد كلمة المرور الجديدة</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+  <button class="btn" id="savePasswordBtn" type="submit">حفظ كلمة المرور الجديدة</button>
+</form>
+<div id="loginAlert" class="alert" role="status" aria-live="polite"></div>
+</section>
+
+<main id="app" class="hidden">
+<section class="panel">
+  <div class="head"><h2>ملخص المراجعة</h2><button id="refreshBtn" class="btn" type="button">تحديث البيانات</button></div>
+  <div id="stats" class="stats"></div>
+  <p class="help">الأسماء المستخرجة من صورة الجدول محفوظة كمسودة فقط. لا تُضاف إلى عضوية الخفارات ولا تؤثر على تشغيل الموظفين قبل الربط والاعتماد اليدوي.</p>
+</section>
+<section class="panel">
+  <div class="head"><h2>مطابقة واعتماد الأسماء</h2>
+  <div class="tabs" id="filters">
+    <button class="tab active" data-group="ALL" type="button">الكل</button><button class="tab" data-group="A" type="button">A</button>
+    <button class="tab" data-group="B" type="button">B</button><button class="tab" data-group="C" type="button">C</button><button class="tab" data-group="D" type="button">D</button>
+  </div></div>
+  <div id="tableArea" class="empty">سجّل الدخول لعرض السجلات.</div><div id="pageAlert" class="alert" role="status" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>طريقة الاعتماد</h2>
+<ol class="help"><li>اختر الموظف المطابق للاسم من سجل الموظفين.</li><li>اضغط «ربط الاسم» لحفظ المطابقة.</li><li>تأكد من الاسم ورقم الموظف ثم اضغط «اعتماد المجموعة».</li><li>إذا كان الاسم غير واضح أو لا تعرف صاحبه، اتركه دون اعتماد.</li></ol>
+<p class="help">الاعتماد النهائي يغيّر عضوية الخفارات فعلياً؛ لا تعتمد أي اسم قبل التحقق من هويته.</p>
+</section>
+</main>
+</div>
+
+<script>
+'use strict';
+const SUPABASE_URL='https://gwjwsebptagbahslesec.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_XE5W4BmFlrHjlLQO-xrdig_PBfjDdC1';
+const $=id=>document.getElementById(id);
+if(!window.supabase){$('loginAlert').textContent='تعذر تحميل مكتبة Supabase. تحقق من الإنترنت وأعد تحميل الصفحة.';$('loginAlert').className='alert error';throw new Error('Supabase library unavailable');}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let drafts=[],employees=[],activeFilter='ALL';
+let recoveryMode=new URLSearchParams(location.hash.replace(/^#/, '')).get('type')==='recovery';
+
+function alertAt(id,msg,type){const el=$(id);el.textContent=msg;el.className='alert '+type;}
+function clearAlert(id){$(id).textContent='';$(id).className='alert';}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showLogin(){ $('authTitle').textContent='دخول مدير النظام';$('loginForm').classList.remove('hidden');$('forgotBtn').classList.remove('hidden');$('resetRequestForm').classList.add('hidden');$('newPasswordForm').classList.add('hidden');}
+function showResetRequest(){ $('authTitle').textContent='استعادة كلمة المرور';$('loginForm').classList.add('hidden');$('forgotBtn').classList.add('hidden');$('newPasswordForm').classList.add('hidden');$('resetRequestForm').classList.remove('hidden');$('resetEmail').value=$('email').value.trim();}
+function showNewPassword(){ $('authTitle').textContent='إنشاء كلمة مرور جديدة';$('loginForm').classList.add('hidden');$('forgotBtn').classList.add('hidden');$('resetRequestForm').classList.add('hidden');$('newPasswordForm').classList.remove('hidden');}
+function showApp(){ $('loginPanel').classList.add('hidden');$('app').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');}
+function showLoginPanel(){ $('loginPanel').classList.remove('hidden');$('app').classList.add('hidden');$('logoutBtn').classList.add('hidden');}
+
+$('forgotBtn').addEventListener('click',()=>{clearAlert('loginAlert');showResetRequest();});
+$('cancelResetBtn').addEventListener('click',()=>{clearAlert('loginAlert');showLogin();});
+
+$('resetRequestForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();const btn=$('sendResetBtn');btn.disabled=true;clearAlert('loginAlert');
+  try{
+    const email=$('resetEmail').value.trim();
+    const redirectTo=location.origin+location.pathname;
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+    if(error)throw error;
+    alertAt('loginAlert','تم إرسال طلب الاستعادة. إذا كان البريد مسجلاً ومسموحاً بالإرسال، ستصلك رسالة. افحص الوارد والرسائل غير المرغوب بها.','ok');
+  }catch(err){alertAt('loginAlert','تعذر إرسال رابط الاستعادة: '+err.message,'error');}
+  finally{btn.disabled=false;}
+});
+
+$('newPasswordForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();const p=$('newPassword').value,c=$('confirmNewPassword').value,btn=$('savePasswordBtn');
+  if(p.length<8){alertAt('loginAlert','يجب أن تكون كلمة المرور 8 أحرف على الأقل.','error');return;}
+  if(p!==c){alertAt('loginAlert','كلمتا المرور غير متطابقتين.','error');return;}
+  btn.disabled=true;
+  try{
+    const {data,error:sessionError}=await sb.auth.getSession();
+    if(sessionError)throw sessionError;
+    if(!data.session)throw new Error('جلسة الاستعادة غير موجودة أو انتهت. اطلب رابطاً جديداً وافتحه من نفس الجهاز والمتصفح.');
+    const {error}=await sb.auth.updateUser({password:p});if(error)throw error;
+    await sb.auth.signOut();recoveryMode=false;$('newPassword').value='';$('confirmNewPassword').value='';
+    showLogin();alertAt('loginAlert','تم تحديث كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.','ok');
+  }catch(err){alertAt('loginAlert','تعذر تحديث كلمة المرور: '+err.message,'error');}
+  finally{btn.disabled=false;}
+});
+
+sb.auth.onAuthStateChange(event=>{
+  if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showNewPassword();alertAt('loginAlert','تم التحقق من رابط الاستعادة. أدخل كلمة المرور الجديدة.','ok');}
+});
+
+async function verifyAdmin(){
+  if(recoveryMode){showLoginPanel();showNewPassword();return false;}
+  const {data,error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;
+  if(!data.session){showLoginPanel();showLogin();return false;}
+  const {data:isAdmin,error}=await sb.rpc('smart_lab_is_admin');
+  if(error){await sb.auth.signOut();showLoginPanel();alertAt('loginAlert','تعذر التحقق من صلاحية المدير: '+error.message,'error');return false;}
+  if(isAdmin!==true){await sb.auth.signOut();showLoginPanel();alertAt('loginAlert','هذا الحساب لا يمتلك صلاحية مدير النظام.','error');return false;}
+  showApp();await loadData();return true;
+}
+
+async function loadData(){
+  $('tableArea').textContent='جارٍ تحميل السجلات...';$('refreshBtn').disabled=true;
+  try{
+    const [d,e]=await Promise.all([sb.rpc('smart_lab_admin_list_roster_draft'),sb.rpc('smart_lab_admin_employee_picker')]);
+    if(d.error)throw d.error;if(e.error)throw e.error;
+    drafts=d.data||[];employees=e.data||[];render();clearAlert('pageAlert');
+  }catch(err){$('tableArea').innerHTML='<div class="empty">تعذر تحميل البيانات: '+esc(err.message)+'</div>';}
+  finally{$('refreshBtn').disabled=false;}
+}
+
+function render(){
+  const matched=drafts.filter(x=>x.verification_status==='verified'&&!!x.linked_employee_id).length;
+  const activated=drafts.filter(x=>x.verification_status==='activated').length;
+  const pending=drafts.length-matched-activated;
+  $('stats').innerHTML=[['إجمالي الأسماء',drafts.length],['تمت المطابقة',matched],['اعتمدت مجموعاتهم',activated],['بانتظار المراجعة',pending]]
+    .map(x=>'<div class="stat"><small>'+esc(x[0])+'</small><strong>'+x[1]+'</strong></div>').join('');
+  const rows=drafts.filter(x=>activeFilter==='ALL'||x.group_code===activeFilter);
+  if(!rows.length){$('tableArea').innerHTML='<div class="empty">لا توجد أسماء في هذا التصنيف.</div>';return;}
+  const html=rows.map(x=>{
+    const options=employees.map(e=>'<option value="'+esc(e.employee_id)+'" '+(e.employee_id===x.linked_employee_id?'selected':'')+'>'+esc(e.full_name)+' — '+esc(e.employee_number)+' ('+esc(e.account_status)+')</option>').join('');
+    let state='<span class="pill warn">يحتاج مراجعة</span>';
+    if(x.verification_status==='verified')state='<span class="pill ok">تمت المطابقة</span>';
+    if(x.verification_status==='activated')state='<span class="pill ok">معتمد</span>';
+    const canActivate=x.verification_status==='verified'&&!!x.linked_employee_id;
+    return '<tr><td><span class="pill">'+esc(x.group_code)+'</span></td><td><b>'+esc(x.display_name)+'</b><div class="help">'+esc(x.notes||'')+'</div></td><td>'+state+'</td>'+
+      '<td>'+esc(x.linked_employee_name||'—')+'<div class="help">'+esc(x.linked_employee_number||'')+' · '+esc(x.linked_employee_status||'')+'</div></td>'+
+      '<td><select id="employee-'+esc(x.id)+'"><option value="">اختر الموظف</option>'+options+'</select></td>'+
+      '<td><div class="rowactions"><button class="btn small" type="button" data-link="'+esc(x.id)+'">ربط الاسم</button>'+
+      '<button class="btn small" type="button" data-activate="'+esc(x.id)+'" '+(canActivate?'':'disabled')+'>اعتماد المجموعة</button></div></td></tr>';
+  }).join('');
+  $('tableArea').innerHTML='<div class="tablewrap"><table><thead><tr><th>المجموعة</th><th>الاسم في الجدول</th><th>حالة المطابقة</th><th>الموظف المرتبط</th><th>اختيار الموظف</th><th>الإجراءات</th></tr></thead><tbody>'+html+'</tbody></table></div>';
+}
+
+async function linkDraft(id){
+  const employeeId=$('employee-'+id)?.value;if(!employeeId){alertAt('pageAlert','اختر حساب الموظف أولاً.','error');return;}
+  const row=drafts.find(x=>String(x.id)===String(id));if(!row)throw new Error('لم يتم العثور على سجل المسودة.');
+  if(!confirm('تأكيد ربط «'+row.display_name+'» بحساب الموظف المختار؟'))return;
+  const {error}=await sb.rpc('smart_lab_admin_link_roster_draft',{p_draft_id:id,p_employee_id:employeeId,p_notes:'تمت المطابقة من لوحة مراجعة الخفارات'});
+  if(error)throw error;alertAt('pageAlert','تم حفظ الربط. راجع الاسم ورقم الموظف قبل الاعتماد النهائي.','ok');await loadData();
+}
+
+async function activateDraft(id){
+  const row=drafts.find(x=>String(x.id)===String(id));
+  if(!row||row.verification_status!=='verified'||!row.linked_employee_id)throw new Error('يجب ربط الاسم والتحقق منه أولاً.');
+  if(!confirm('تنبيه: اعتماد «'+row.display_name+'» ضمن المجموعة '+row.group_code+' سيضيف عضوية خفارة فعالة. هل تحققت من الاسم ورقم الموظف وتريد المتابعة؟'))return;
+  const {error}=await sb.rpc('smart_lab_admin_activate_roster_draft',{p_draft_id:id,p_notes:'اعتماد إداري من لوحة مراجعة الخفارات'});
+  if(error)throw error;alertAt('pageAlert','تم اعتماد عضوية المجموعة بنجاح.','ok');await loadData();
+}
+
+$('loginForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();const btn=$('loginBtn');btn.disabled=true;clearAlert('loginAlert');
+  try{
+    const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error)throw error;await verifyAdmin();
+  }catch(err){alertAt('loginAlert','تعذر تسجيل الدخول: '+err.message,'error');}
+  finally{btn.disabled=false;}
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
+  $('logoutBtn').disabled=true;
+  try{const {error}=await sb.auth.signOut();if(error)throw error;location.reload();}
+  catch(err){alertAt('pageAlert','تعذر تسجيل الخروج: '+err.message,'error');$('logoutBtn').disabled=false;}
+});
+$('refreshBtn').addEventListener('click',loadData);
+$('filters').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-group]');if(!b)return;activeFilter=b.dataset.group;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));render();
+});
+$('tableArea').addEventListener('click',async ev=>{
+  const l=ev.target.closest('[data-link]'),a=ev.target.closest('[data-activate]');
+  try{if(l)await linkDraft(l.dataset.link);if(a)await activateDraft(a.dataset.activate);}
+  catch(err){alertAt('pageAlert',err.message,'error');}
+});
+
+if(recoveryMode){
+  showLoginPanel();showNewPassword();
+  alertAt('loginAlert','جارٍ التحقق من رابط الاستعادة. إذا لم يعمل الرابط، اطلب رابطاً جديداً.','ok');
+}else{
+  verifyAdmin().catch(err=>{showLoginPanel();alertAt('loginAlert','حدث خطأ أثناء تهيئة الصفحة: '+err.message,'error');});
+}
+</script>
+</body>
+</html>
