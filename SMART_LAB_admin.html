@@ -31,7 +31,7 @@ table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:right
 <div class="stat"><b id="members">0</b><span class="muted">أعضاء مجموعات فعالون</span></div>
 <div class="stat"><b id="placed">0</b><span class="muted">موظفون لديهم مواقع ثابتة</span></div>
 <div class="stat"><b id="locs">0</b><span class="muted">مواقع فعالة</span></div></div></section>
-<nav class="tabs"><button class="tab on" data-tab="draft">مراجعة الأسماء</button><button class="tab alt" data-tab="places">توزيع المواقع</button><button class="tab alt" data-tab="groups">المجموعات</button></nav>
+<nav class="tabs"><button class="tab on" data-tab="draft">مراجعة الأسماء</button><button class="tab alt" data-tab="places">توزيع المواقع</button><button class="tab alt" data-tab="groups">المجموعات</button><button class="tab alt" data-tab="morning">الكادر الصباحي</button></nav>
 <section id="draft" class="card"><h2>مراجعة جدول المناوبات</h2><p class="muted">اربط الاسم بسجل موظف فعال. حدّد له موقعاً ثابتاً قبل اعتماد المجموعة. لا تنشئ هذه الصفحة حسابات دخول.</p>
 <select id="filter"><option value="all">كل الحالات</option><option value="needs_review">بانتظار المراجعة</option><option value="verified">تمت المطابقة</option><option value="activated">تم الاعتماد</option><option value="rejected">مرفوض</option></select>
 <div class="scroll"><table><thead><tr><th>المجموعة</th><th>الاسم</th><th>الحالة</th><th>ربط الموظف</th><th>إجراء</th></tr></thead><tbody id="draftRows"></tbody></table></div></section>
@@ -39,6 +39,7 @@ table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:right
 <div class="grid"><div><label>الموظف</label><select id="placeEmployee"></select><h3>اختر المواقع المسموح بها</h3><div id="checks" class="checks"></div>
 <label>ملاحظة</label><textarea id="placeNotes"></textarea><button id="savePlaces" class="good">حفظ المواقع</button></div>
 <div><h3>المواقع الحالية</h3><div id="currentPlaces" class="muted"></div></div></div></section>
+<section id="morning" class="card hide"><h2>الكادر الصباحي الثابت</h2><p class="muted">الكادر الصباحي مستقل عن مجموعات A/B/C/D. الدوام من السبت إلى الخميس 07:00–13:00. لا يُسمح ببدء جلسة صباحية إلا للموظف المعتمد هنا.</p><div class="grid"><div><label>الموظف</label><select id="morningEmployee"></select><label><input id="morningActive" type="checkbox" style="width:auto"> اعتماد ضمن الكادر الصباحي</label><label>ملاحظة</label><textarea id="morningNotes"></textarea><button id="saveMorning" class="good">حفظ اعتماد الكادر الصباحي</button></div><div><h3>قائمة الكادر الصباحي</h3><div id="morningRows" class="muted"></div></div></div></section>
 <section id="groups" class="card hide"><h2>عضوية مجموعات المناوبة</h2><p class="muted">المجموعة تحدد يوم المناوبة فقط، ولا تغيّر المواقع الثابتة للموظف.</p>
 <div class="grid"><div><label>الموظف</label><select id="groupEmployee"></select><label>المجموعة</label><select id="groupCode"><option>A</option><option>B</option><option>C</option><option>D</option></select>
 <label><input id="groupActive" type="checkbox" checked style="width:auto"> عضوية فعالة</label><label>ملاحظة</label><textarea id="groupNotes"></textarea><button id="saveGroup" class="good">حفظ المجموعة</button></div>
@@ -49,7 +50,7 @@ table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:right
 (()=>{
 const URL="https://gwjwsebptagbahslesec.supabase.co",KEY="sb_publishable_XE5W4BmFlrHjlLQO-xrdig_PBfjDdC1";
 const db=window.supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-let drafts=[],employees=[],locations=[],rows=[];
+let drafts=[],employees=[],locations=[],rows=[],morningStaff=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const call=async(n,a={})=>{let{data,error}=await db.rpc(n,a);if(error)throw error;return data};
 function say(t,k=""){ $("msg").textContent=t;$("msg").className=k==="err"?"err":k==="ok"?"ok":"";$("msg").classList.remove("hide");scrollTo(0,0);}
@@ -59,16 +60,16 @@ async function auth(){
  $("login").classList.add("hide");$("app").classList.remove("hide");$("logout").classList.remove("hide");return true;
 }
 async function load(){
- [drafts,employees,locations,rows]=await Promise.all([
+ [drafts,employees,locations,rows,morningStaff]=await Promise.all([
  call("smart_lab_admin_list_roster_draft"),call("smart_lab_admin_employee_picker"),
- call("smart_lab_admin_list_active_locations"),call("smart_lab_admin_list_employee_locations")]);
+ call("smart_lab_admin_list_active_locations"),call("smart_lab_admin_list_employee_locations"),call("smart_lab_admin_list_morning_staff")]);
  employees=employees.filter(e=>e.account_status==="فعال");
  $("pending").textContent=drafts.filter(d=>d.verification_status==="needs_review").length;
  $("members").textContent=new Set(rows.filter(x=>x.group_active).map(x=>x.employee_id)).size;
  $("placed").textContent=new Set(rows.filter(x=>x.location_active).map(x=>x.employee_id)).size;
  $("locs").textContent=locations.length;
  let opts=employees.map(e=>`<option value="${e.employee_id}">${esc(e.full_name)} — ${esc(e.employee_number)}</option>`).join("");
- $("placeEmployee").innerHTML=opts;$("groupEmployee").innerHTML=opts;
+ $("placeEmployee").innerHTML=opts;$("groupEmployee").innerHTML=opts;$("morningEmployee").innerHTML=opts;renderMorningStaff();
  renderDraft();renderChecks();renderMembers();
 }
 function renderDraft(){
@@ -78,6 +79,14 @@ function renderDraft(){
  let locked=d.verification_status==="activated";
  return `<tr><td>${esc(d.group_code)}</td><td>${esc(d.display_name)}<div class="muted">${esc(d.notes||"")}</div></td><td>${esc(({needs_review:"بانتظار المراجعة",verified:"تمت المطابقة",activated:"تم الاعتماد",rejected:"مرفوض"})[d.verification_status])}</td><td>${locked?esc(d.linked_employee_name||""): `<select id="emp_${d.id}"><option value="">اختر موظفاً فعالاً</option>${options}</select>`}</td><td>${locked?'<b>معتمد</b>':`<button class="alt" onclick="linkName('${d.id}')">ربط</button><button class="good" ${d.verification_status!=="verified"||!d.linked_employee_id?"disabled":""} onclick="activateName('${d.id}')">اعتماد</button><button class="bad" onclick="rejectName('${d.id}')">رفض</button>`}</td></tr>`;
  }).join("")||'<tr><td colspan="5">لا توجد أسماء.</td></tr>';
+}
+
+function renderMorningStaff(){
+ const selected=$("morningEmployee").value;
+ const current=morningStaff.find(x=>x.employee_id===selected);
+ $("morningActive").checked=!!current?.morning_active;
+ $("morningNotes").value=current?.notes||"";
+ $("morningRows").innerHTML=morningStaff.filter(x=>x.morning_active).map(x=>`<p>${esc(x.full_name)} — ${esc(x.employee_number)}</p>`).join("")||"لم يتم اعتماد أي موظف صباحي بعد.";
 }
 function renderChecks(){
  let id=$("placeEmployee").value,active=new Set(rows.filter(r=>r.employee_id===id&&r.location_active).map(r=>r.location_id));
@@ -100,9 +109,12 @@ $("loginBtn").onclick=async()=>{try{let{error}=await db.auth.signInWithPassword(
 $("forgotBtn").onclick=async()=>{try{const email=$("email").value.trim();if(!email)throw Error("أدخل بريدك الإلكتروني أولاً.");const redirectTo=new URL("update-password.html",window.location.href).href;const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;say("إذا كان البريد مسجلاً، فسيصلك رابط إعادة تعيين كلمة المرور. افحص الوارد والرسائل غير المرغوب بها.","ok");}catch(e){say(e.message||"تعذر إرسال رابط الاستعادة.","err")}};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("filter").onchange=renderDraft;$("placeEmployee").onchange=renderChecks;
+$("morningEmployee").onchange=renderMorningStaff;
+$("saveMorning").onclick=async()=>{try{await call("smart_lab_admin_set_morning_staff",{p_employee_id:$("morningEmployee").value,p_active:$("morningActive").checked,p_notes:$("morningNotes").value||null});say("تم تحديث اعتماد الكادر الصباحي.","ok");await load();}catch(e){say(e.message,"err")}};
+
 $("savePlaces").onclick=async()=>{try{let ids=[...$("checks").querySelectorAll("input:checked")].map(x=>x.value);if(!ids.length)throw Error("اختر موقعاً واحداً على الأقل");await call("smart_lab_admin_set_employee_locations",{p_employee_id:$("placeEmployee").value,p_location_ids:ids,p_notes:$("placeNotes").value||null});say("تم حفظ المواقع الثابتة.","ok");$("placeNotes").value="";await load();}catch(e){say(e.message,"err")}};
 $("saveGroup").onclick=async()=>{try{await call("smart_lab_admin_set_duty_group",{p_employee_id:$("groupEmployee").value,p_group_code:$("groupCode").value,p_active:$("groupActive").checked,p_notes:$("groupNotes").value||null});say("تم تحديث المجموعة.","ok");$("groupNotes").value="";await load();}catch(e){say(e.message,"err")}};
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");["draft","places","groups"].forEach(t=>$(t).classList.toggle("hide",t!==b.dataset.tab));});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");["draft","places","groups","morning"].forEach(t=>$(t).classList.toggle("hide",t!==b.dataset.tab));});
 db.auth.onAuthStateChange(async(_e,s)=>{if(s){try{if(await auth())await load()}catch(e){say(e.message,"err")}}});
 auth().then(ok=>ok?load():null).catch(e=>say(e.message,"err"));
 })();
