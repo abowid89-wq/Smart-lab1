@@ -1,12 +1,12 @@
 
 {
-  "id": "./admin.html",
+  "id": "./SMART_LAB_admin.html",
   "name": "SMART LAB الإدارة",
   "short_name": "SMART إدارة",
   "description": "لوحة إدارة نظام المختبر الذكي - مستشفى بغداد التعليمي",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./admin.html",
+  "start_url": "./SMART_LAB_admin.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
